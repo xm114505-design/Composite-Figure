@@ -1,1967 +1,244 @@
-<!DOCTYPE html>
-<html lang="zh-Hant-TW">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>複合圖形出題與解題工坊</title>
-<style>:root{--bg:#ecE9e2;--paper:#f8f6f1;--ink:#45463f;--muted:#6d6d64;--line:#d6d1c5;--sage:#6f806b;--sage-l:#dde3d6;--blue:#7d8e9e;--clay:#a8715d;--sand:#e5dccb}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
-h1{font-size:20px;margin:0;letter-spacing:.12em;font-weight:600;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
-h2{font-size:16px;margin:14px 0 6px;font-weight:600;letter-spacing:.06em;border-left:4px solid var(--sage);padding-left:8px}
-h2:first-child{margin-top:0}
-button,input,select,textarea{font:inherit;color:inherit}
-button,.filebtn{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer}
-button:hover,.filebtn:hover{border-color:var(--sage)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.filebtn:focus-within{outline:3px solid var(--blue);outline-offset:1px}
-button:disabled{opacity:.45;cursor:default}
-button.primary{background:var(--sage);border-color:var(--sage);color:#fff}
-button.ghost{background:transparent}
-button.on{background:var(--sage-l);border-color:var(--sage);font-weight:600}
-button.danger{color:#8f4a3c}
-.wide{width:100%;margin-top:8px}
-input,select,textarea{border:1px solid var(--line);border-radius:8px;background:#fdfcf9;padding:8px 10px;min-height:44px;max-width:100%}
-input[type=checkbox],input[type=radio]{min-height:0;width:20px;height:20px;accent-color:var(--sage)}
-textarea{width:100%;resize:vertical}
-.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--paper);border-bottom:1px solid var(--line)}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-.view{padding:12px 14px 40px;max-width:1500px;margin:auto}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
-.muted{color:var(--muted);font-size:14px;margin:4px 0}
-.grow{flex:1}
-.right{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
-.warnbar{background:#efd9cd;padding:8px 18px}
-.steps,.modebar,.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.steps b{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;background:var(--sand);margin-right:6px;font-size:13px}
-.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--sand);padding:4px;border-radius:10px}
-.seg button{border-color:transparent;background:transparent}
-.seg button.on{background:var(--paper);border-color:var(--sage)}
-.chk{display:inline-flex;gap:6px;align-items:center;min-height:44px}
-.editor{display:grid;grid-template-columns:230px minmax(0,1fr) 290px;gap:12px;align-items:start}
-#library,.editor>aside:last-child{max-height:calc(100vh - 40px);overflow:auto;position:sticky;top:8px}
-#tplList summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;font-size:15px}
-.tplgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.tplgrid button{padding:4px;font-size:12px;line-height:1.35;display:flex;flex-direction:column;align-items:center}
-.tplgrid svg{width:100%;height:56px}
-.parambar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px}
-.parambar label{font-size:14px;display:flex;flex-direction:column}
-.parambar input{width:110px}
-.parambar strong{align-self:center;margin-right:4px}
-.stage{max-width:calc(64vh * 640 / 440);min-width:min(100%,460px);margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none}
-.stage svg{display:block;width:100%;height:auto}
-.addbar{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.addbar button{font-size:13px;padding:4px}
-.shapelist{padding:0;margin:0;list-style:none}
-.shapelist button{width:100%;text-align:left;margin-bottom:4px;font-size:14px}
-.props{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px dashed var(--line);padding-top:10px;margin-top:8px}
-.props label{font-size:13px;display:flex;flex-direction:column;min-width:0}
-.props input,.props select{width:100%}
-.props label.chk{flex-direction:row}
-.props label.chk input{width:20px}
-.props .span{grid-column:1/-1}
-.dimrow{display:grid;grid-template-columns:1fr 78px 44px;gap:4px;margin-bottom:4px}
-.dimrow input,.dimrow select{min-width:0;font-size:13px;padding:4px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
-.col{display:grid;gap:12px;min-width:0}
-.figbox{background:#fff;border-radius:10px;border:1px solid var(--line)}
-.figbox svg{display:block;width:100%;height:auto;max-height:60vh}
-.figbox.small svg{max-height:34vh}
-.form label{display:flex;flex-direction:column;margin-bottom:8px;font-size:14px}
-.form .row{display:flex;gap:8px}
-.form .row label{flex:1;min-width:0}
-.form .row label.narrow{flex:0 0 90px}
-.ok{color:#4c6b4a}.bad{color:#9a4b39}
-.result{padding:8px 12px;border-radius:8px;margin-top:8px;background:var(--sage-l)}
-.result.no{background:#f0ddd3}
-#ink{width:100%;display:block;border:1px solid var(--line);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair}
-.inkref{background:#fff;border:1px dashed var(--sage);border-radius:8px;position:sticky;top:6px;z-index:2;max-height:26vh;overflow:auto;margin-bottom:10px}
-.inkref svg{display:block;width:100%}
-.chips,.keys{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
-.chips button{font-size:13px;border-radius:22px;min-height:38px;padding:2px 12px}
-.keys button{min-width:44px;padding:4px 8px}
-.blocks{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;background:#efebe1;padding:8px;border-radius:10px;margin-bottom:6px}
-.blocks label{margin:0}
-.blockfields{display:flex;gap:6px;flex-wrap:wrap}
-.blockfields input{width:96px}
-.calccheck{font-size:14px;margin-top:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
-.item svg{width:100%;height:auto;background:#fff;border-radius:8px}
-.item h3{margin:6px 0 0;font-size:16px}
-.tag{display:inline-block;background:var(--sand);border-radius:6px;padding:0 8px;font-size:12px;margin-right:4px}
-.tag.warn{background:#efd3c6}
-.filebtn{position:relative;display:inline-flex;align-items:center}
-.filebtn input{position:absolute;opacity:0;inset:0;cursor:pointer;width:100%}
-.gate{max-width:360px;margin:40px auto}
-.gate label{display:block}
-.backstage{display:grid;grid-template-columns:340px minmax(0,1fr);gap:12px;align-items:start}
-.picklist{max-height:320px;overflow:auto}
-.pick{display:grid;grid-template-columns:24px 84px 1fr;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:6px;cursor:pointer;font-size:14px;line-height:1.4}
-.pick.on{border-color:var(--sage);background:var(--sage-l)}
-.pick svg{width:84px;height:58px;background:#fff}
-.summary{background:var(--sand);border-radius:8px;padding:8px 10px;margin:4px 0}
-.previewwrap{overflow:hidden;min-width:0}
-#sheets{transform-origin:top left;width:210mm}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#3f4239;color:#fff;padding:10px 18px;border-radius:10px;z-index:60;max-width:90vw}
-
-/* ===== A4 版面 ===== */
-.sheet{width:210mm;height:296.6mm;padding:5mm;background:#fff;color:#000;display:grid;grid-template-columns:repeat(2,100mm);margin-bottom:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.18)}
-.sheet.p8{grid-template-rows:repeat(4,71.6mm)}
-.sheet.p6{grid-template-rows:repeat(3,95.5mm)}
-.sheet.p1{grid-template-columns:200mm;grid-template-rows:286.5mm}
-.cell{border:0 dashed #777;border-right-width:.3mm;border-bottom-width:.3mm;padding:2.2mm 2.8mm;display:flex;flex-direction:column;overflow:hidden;min-width:0;min-height:0;font-size:9.5pt;line-height:1.35}
-.cell:nth-child(-n+2){border-top-width:.3mm}
-.cell:nth-child(odd){border-left-width:.3mm}
-.sheet.p1 .cell{border:0;padding:6mm;font-size:12pt}
-.chead{display:flex;justify-content:space-between;gap:2mm;font-size:8.5pt;white-space:nowrap}
-.chead i{font-style:normal;display:inline-block;border-bottom:.25mm solid #000;vertical-align:bottom}
-.chead .who{overflow:hidden;text-overflow:ellipsis;min-width:0}
-.cq{margin-top:1mm;white-space:pre-wrap;overflow-wrap:anywhere}
-.cfig{flex:1;min-height:0;position:relative}
-.cfig svg{position:absolute;inset:0;width:100%;height:100%}
-.cans{font-size:9pt;display:flex;gap:2mm;align-items:flex-end}
-.cans i{flex:1;border-bottom:.25mm solid #000}
-.cell.teacher .cbody{flex:1;min-height:0;display:grid;grid-template-columns:50% 50%;gap:1.5mm}
-.cell.teacher .cq{font-size:8.5pt}
-.cell.teacher .cleft{display:flex;flex-direction:column;min-height:0;min-width:0}
-.sol{font-size:8pt;line-height:1.3;overflow:hidden;min-height:0;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.sol b{display:block;border-bottom:.2mm solid #999}
-.sol svg{width:100%;height:auto;display:block}
-.sheet.p1 .cfig{flex:0 0 95mm}
-.sheet.p1 .sol{flex:1;font-size:11.5pt;margin-top:4mm}
-.sheet.p1 .sol b{margin-top:2mm}
-.sheet.p1 .sol svg{max-height:80mm}
-
-/* ===== 上台講解 ===== */
-.present{position:fixed;inset:0;background:var(--paper);z-index:50;display:flex;flex-direction:column;padding:10px;gap:8px}
-.present .pbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.present .pmain{flex:1;min-height:0;display:grid;grid-template-columns:1.2fr 1fr;gap:10px}
-.present .pleft{display:flex;flex-direction:column;min-height:0;min-width:0}
-.present .pq{font-size:clamp(18px,2.2vw,28px);margin:4px 0;white-space:pre-wrap}
-.present .pfig{flex:1;position:relative;background:#fff;border-radius:12px;min-height:0}
-.present .pfig svg{position:absolute;inset:0;width:100%;height:100%}
-.present .pfig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.present .psol{overflow:auto;font-size:clamp(17px,1.8vw,24px);white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
-.present .psol svg{width:100%;height:auto;background:#fff}
-
-@media (max-width:1180px){
-  .editor{grid-template-columns:200px minmax(0,1fr)}
-  .editor>aside:last-child{grid-column:1/-1;position:static;max-height:none}
-  .addbar{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
-}
-@media (max-width:860px){
-  .editor,.two,.backstage,.present .pmain{grid-template-columns:minmax(0,1fr)}
-  #library{position:static;max-height:280px}
-  .tplgrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
-  .present .pmain{grid-template-rows:55% 45%}
-}
-
-@page{size:A4 portrait;margin:0}
-@media print{
-  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  html,body{background:#fff;margin:0;padding:0}
-  body>*:not(#view-teacher),#gate,.backstage .side{display:none!important}
-  #view-teacher{display:block!important;padding:0;margin:0;max-width:none}
-  .backstage{display:block}
-  .previewwrap{overflow:visible;height:auto!important}
-  #sheets{transform:none!important;width:210mm}
-  .sheet{margin:0;box-shadow:none;break-after:page;page-break-after:always;break-inside:avoid}
-  .sheet:last-child{break-after:auto;page-break-after:auto}
-  body.locked #sheets{display:none}
-}
-</style>
-</head>
-<body>
-<header class="top">
-  <h1>複合圖形出題與解題工坊</h1>
-  <nav id="nav">
-    <button data-view="make">出題工坊</button>
-    <button data-view="bank">我的題目</button>
-    <button data-view="teacher">老師後台・列印</button>
-  </nav>
-</header>
-<div id="warn" class="warnbar" hidden></div>
-
-<main id="view-make" class="view">
-  <div class="steps" id="steps">
-    <button data-step="1"><b>1</b>畫圖形</button>
-    <button data-step="2"><b>2</b>寫題目</button>
-    <button data-step="3"><b>3</b>寫詳解・存題庫</button>
-    <span class="grow"></span>
-    <span id="draftState" class="muted"></span>
-    <button id="btnNew" class="ghost">開新題目</button>
-  </div>
-
-  <div class="modebar">
-    <span class="muted">計算模式</span>
-    <div class="seg" id="modeSeg">
-      <button data-mode="peri">周長模式（六上）</button>
-      <button data-mode="area">面積模式（六下）</button>
-      <button data-mode="both">周長＋面積雙拼</button>
-    </div>
-    <span id="modeHint" class="muted"></span>
-  </div>
-
-  <section id="step1" class="editor">
-    <aside class="card" id="library">
-      <h2>圖形模組</h2>
-      <p class="muted">選一個模組，再改數字。</p>
-      <div id="tplList"></div>
-      <button id="btnBlank" class="wide">空白畫布，自己組裝</button>
-    </aside>
-    <div class="card stagecard">
-      <div id="paramBar" class="parambar"></div>
-      <div class="toolbar">
-        <button id="btnUndo">復原</button>
-        <button id="btnDim">標尺寸</button>
-        <button id="btnSlant" title="把梯形、平行四邊形、直角三角形的斜邊調成整數，並自動標出長度">斜邊取整數</button>
-        <label class="chk"><input type="checkbox" id="chkBoundary"> 描出周界</label>
-        <label>尺寸樣式 <select id="selDimStyle"><option value="brace">大括號</option><option value="dash">虛線</option></select></label>
-        <label>單位 <select id="selUnit"><option>公分</option><option>公尺</option></select></label>
-        <label>塗色 <select id="selShade"><option value="gray">灰色</option><option value="hatch">斜線</option><option value="sage">鼠尾草綠</option><option value="blue">霧藍</option><option value="clay">陶土粉</option><option value="none">不塗色</option></select></label>
-        <label>塗色方式 <select id="selRule"><option value="layer">加入與挖除（後放蓋前面）</option><option value="overlap">只塗重疊處</option></select></label>
-      </div>
-      <div id="stage" class="stage"></div>
-      <p id="stageHint" class="muted">點選圖元可編輯；按住拖曳可移動，端點與圓心會自動吸附。按「下一步」時，系統會自動補標算周長需要的邊長（四捨五入成整數）。</p>
-      <div class="right"><button class="primary" data-go="2">下一步：寫題目</button></div>
-    </div>
-    <aside class="card">
-      <h2>加入圖元</h2>
-      <div id="addBar" class="addbar"></div>
-      <h2>圖元清單</h2>
-      <p class="muted">清單越下面，圖層越上面。</p>
-      <ol id="shapeList" class="shapelist"></ol>
-      <div id="props"></div>
-      <div id="dimList"></div>
-    </aside>
-  </section>
-
-  <section id="step2" class="two" hidden>
-    <div class="card"><div id="preview2" class="figbox"></div><p id="modeExplain" class="muted"></p></div>
-    <div class="card form">
-      <label>題目名稱<input id="inTitle" maxlength="30" placeholder="例如：花園步道"></label>
-      <div class="row">
-        <label>出題者姓名<input id="inAuthor" maxlength="20"></label>
-        <label class="narrow">座號<input id="inSeat" maxlength="3" inputmode="numeric"></label>
-      </div>
-      <label>題目文字<textarea id="inQuestion" rows="4" maxlength="200"></textarea></label>
-      <button id="btnAutoQ" class="ghost">依模式重寫題目文字</button>
-      <h2>我的答案</h2>
-      <p class="muted">先自己算，再按「驗算」。</p>
-      <div id="answerFields"></div>
-      <button id="btnCheck">驗算</button>
-      <div id="checkResult" aria-live="polite"></div>
-      <div class="right"><button data-go="1">上一步</button><button class="primary" data-go="3">下一步：寫詳解</button></div>
-    </div>
-  </section>
-
-  <section id="step3" class="two solve" hidden>
-    <div class="col">
-      <div class="card"><div id="preview3" class="figbox small"></div><p id="question3"></p></div>
-      <div class="card">
-        <h2>手寫計算紙</h2>
-        <div class="toolbar">
-          <button data-pen="pen" class="on">筆</button>
-          <button data-pen="red">紅筆</button>
-          <button data-pen="erase">橡皮擦（整筆）</button>
-          <button id="inkUndo">復原一筆</button>
-          <button id="inkClear">清空</button>
-          <label class="chk"><input type="checkbox" id="chkPenOnly"> 只接受觸控筆</label>
-          <button id="inkTaller">加長紙張</button>
-        </div>
-        <canvas id="ink"></canvas>
-        <button id="btnConvert" class="wide primary">轉為文字詳解（看著手寫稿整理）</button>
-      </div>
-    </div>
-    <div class="card form" id="textPanel">
-      <div id="inkRef" class="inkref" hidden></div>
-      <h2>解題思路</h2>
-      <div class="chips" data-for="inIdea" id="chipIdea"></div>
-      <textarea id="inIdea" rows="4" maxlength="800" placeholder="先說要看哪些邊，或哪些面積要加、要扣。"></textarea>
-
-      <h2>計算算式（π＝3.14）</h2>
-      <div class="blocks">
-        <label>算式積木<select id="selBlock"></select></label>
-        <div id="blockFields" class="blockfields"></div>
-        <button id="btnBlock">插入這一步</button>
-      </div>
-      <div class="keys" id="keys"></div>
-      <textarea id="inCalc" rows="7" maxlength="1500" placeholder="一行寫一個步驟，例如：10×2×3.14×90/360＝15.7"></textarea>
-      <div id="calcCheck" class="calccheck" aria-live="polite"></div>
-
-      <h2>出題者講解與批改重點</h2>
-      <div class="chips" data-for="inTips" id="chipTips"></div>
-      <textarea id="inTips" rows="4" maxlength="800" placeholder="明天上台要提醒什麼？批改時看哪裡？"></textarea>
-      <div class="right"><button data-go="2">上一步</button><button id="btnSave" class="primary">存入題庫</button></div>
-      <div id="saveResult" aria-live="polite"></div>
-    </div>
-  </section>
-</main>
-
-<main id="view-bank" class="view" hidden>
-  <div class="card">
-    <div class="toolbar">
-      <button id="btnExport">匯出全部題目</button>
-      <label class="filebtn">匯入題目檔（可多選）<input type="file" id="fileImport" accept=".json,application/json" multiple></label>
-      <span class="grow"></span>
-      <input id="bankSearch" placeholder="搜尋題目名稱或出題者">
-    </div>
-    <p id="bankHint" class="muted">題目只存在這台裝置的瀏覽器。在別台裝置出的題，請按「匯出這題」交給老師匯入。</p>
-    <p id="importResult" aria-live="polite"></p>
-  </div>
-  <div id="bankList" class="grid"></div>
-</main>
-
-<main id="view-teacher" class="view" hidden>
-  <div id="gate" class="card gate" hidden>
-    <h2>老師後台</h2>
-    <label id="mailRow">教師帳號（Email）<input type="email" id="inMail" autocomplete="username"></label>
-    <label>請輸入通行碼／密碼<input type="password" id="inPass" autocomplete="off"></label>
-    <button id="btnPass" class="primary">進入</button>
-    <p id="passMsg" class="muted"></p>
-  </div>
-  <div id="backstage" class="backstage">
-    <div class="card side">
-      <button id="btnLogout" class="ghost" hidden>登出老師帳號</button>
-      <h2>1　挑出今天的 1 題</h2>
-      <div id="fBar" class="toolbar" hidden><input id="fKey" placeholder="搜尋題名／姓名／座號"><select id="fState"><option value="">全部狀態</option><option value="new">待看</option><option value="ok">已採用</option><option value="revise">請修改</option></select></div>
-      <div id="pickList" class="picklist"></div>
-      <div id="subCtl" class="form" hidden>
-        <label>這題的狀態<select id="selState"><option value="new">待看</option><option value="ok">已採用</option><option value="revise">請修改</option></select></label>
-        <label>給出題者的話（學生看得到）<input id="inNote" maxlength="60"></label>
-        <div class="toolbar"><button id="btnSub" class="primary">儲存狀態與留言</button><button id="btnDel" class="danger">刪除這題</button></div>
-      </div>
-      <button id="btnBackup" class="wide" hidden>備份雲端題目（JSON）</button>
-      <h2>2　列印設定</h2>
-      <div class="form">
-        <label>版本<select id="pVersion"><option value="student">學生練習版（不含詳解）</option><option value="teacher">教師／出題者講解版（含詳解）</option></select></label>
-        <label>每張 A4<select id="pPer"><option value="8">8 格（2×4）</option><option value="6">6 格（2×3）</option><option value="1">整頁講解單（教師版）</option></select></label>
-        <div class="row">
-          <label>全班人數<input type="number" id="pClass" value="28" min="1" max="60"></label>
-          <label>印幾張<input type="number" id="pPages" value="4" min="1" max="20"></label>
-        </div>
-        <p id="pSummary" class="summary"></p>
-        <p id="pWarn" class="bad"></p>
-        <button id="btnPrint" class="primary wide">列印 A4</button>
-        <button id="btnPresent" class="wide">上台講解（投影／電子白板）</button>
-        <p class="muted">列印視窗請選：紙張 A4、直向、縮放 100%、邊界「無」或「預設」。已在這裡設定好張數，列印份數填 1。</p>
-        <details id="passDetails"><summary>後台通行碼</summary>
-          <label>新通行碼（留空＝不使用）<input type="password" id="newPass" autocomplete="new-password"></label>
-          <button id="btnSetPass">儲存通行碼</button>
-          <p class="muted">只能防止同學順手點進來，不是資安保護。</p>
-        </details>
-      </div>
-    </div>
-    <div id="previewWrap" class="previewwrap"><div id="sheets"></div></div>
-  </div>
-</main>
-
-<div id="present" class="present" hidden></div>
-<div id="toast" class="toast" role="status" hidden></div>
-
+<style>
+:root{--bg:#f1eee8;--cd:#faf8f4;--ink:#4a4741;--mu:#8a857b;--ac:#8b9a8a;--ac2:#b79a8e;--ln:#d9d3c7;--sh:#c4c9bd;--pbg:var(--bg);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#2b2a27;--cd:#34332f;--ink:#e6e1d6;--mu:#a39e92;--ac:#8fa08e;--ac2:#c2a396;--ln:#4a4842;--sh:#5b6157}}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.app{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:20px;font-weight:500;letter-spacing:.08em;margin:6px 0}h3{font-size:16px;font-weight:500;margin:14px 0 6px;color:var(--ac)}
+.tabs{display:flex;gap:8px;margin:8px 0 12px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:10px 22px;min-height:48px;font-size:17px;cursor:pointer;touch-action:manipulation}button.gh{background:none;color:var(--mu);border:1px solid var(--ln)}
+.cd{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+label{display:block;font-size:15px;color:var(--mu);margin:8px 0}label.ck{display:flex;gap:6px;align-items:center}
+input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:18px;color:var(--ink)}
+input[type=checkbox],input[type=radio]{width:28px;height:28px;flex:none}
+.r{display:flex;gap:8px}.r>*{flex:1}.w{flex-wrap:wrap}.w>label{flex:1 1 40%}#cb{margin-bottom:6px}#cb button{flex:none;min-height:44px;padding:6px 14px}
+#pv{touch-action:none;position:relative}#pv svg,.th svg{width:100%;height:auto;background:var(--bg);border-radius:10px}
+#zb{align-items:center;margin-top:8px}#zb button{flex:none}#zl{text-align:center}
+#pad{width:100%;touch-action:none;background:#fffdf8;border:1px solid var(--ln);border-radius:10px;min-height:260px}
+.mu{color:var(--mu);font-size:14px}pre{white-space:pre-wrap;font:inherit;margin:4px 0}
+.it{display:grid;grid-template-columns:160px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}.it.pk{background:rgba(139,154,138,.15)}
+.hw{max-width:100%;border:1px solid var(--ln);border-radius:8px}
+.qb button{background:var(--bg);color:var(--ink);border:1px solid var(--ln);padding:10px 18px;min-height:46px;margin:4px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;display:none;z-index:99}
+#ov{display:none;position:fixed;inset:0;background:#777;overflow:auto;z-index:50}#ov.on{display:block}
+#ov .bar{position:sticky;top:0;background:var(--cd);padding:8px;display:flex;gap:8px;justify-content:center}
+#sheetBox{zoom:.55;width:210mm;margin:10px auto}
+#sheet{--ink:#222;--mu:#666;--sh:#cfcfc8;--pbg:#fff;background:#fff;color:#222;width:210mm;height:297mm;padding:8mm;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--rows),1fr)}
+#sheet.c1{grid-template-columns:1fr}
+.cell{border:1px dashed #888;padding:3mm;display:flex;flex-direction:column;overflow:hidden;font-size:10.5pt;line-height:1.4}
+.cell .hd{display:flex;justify-content:space-between;font-size:9pt;border-bottom:1px solid #bbb;margin-bottom:2mm}
+.cell svg{width:100%;max-height:36mm;background:#fff}.c1 .cell svg{max-height:90mm}.cell .ws{flex:1;border-top:1px solid #ccc;font-size:9pt;color:#777;margin-top:2mm}
+.cell img{max-width:100%;max-height:70mm}
+@media print{@page{size:A4;margin:0}.noprint,body.pr .app{display:none!important}#ov.on{position:static;background:none;overflow:visible}#sheetBox{zoom:1;margin:0}#sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="app"><h1>📐 複合圖形出題與解題工坊</h1>
+<div class="tabs"><button id="t1" data-tab="make">學生出題</button><button id="t2" class="gh" data-tab="tea">教師後台</button></div>
+<div id="app"></div></div>
+<div id="ov"><div class="bar noprint"><button id="doPrint">列印 A4</button><button class="gh" id="cl">關閉預覽</button></div><div id="sheetBox"></div></div>
+<div id="toast"></div>
 <script>
-/* ===== 幾何引擎：以圖元求交點 → 切段 → 判斷邊界 ===== */
-const Geo = (() => {
-  const D = Math.PI / 180, TAU = Math.PI * 2;
-  const norm = a => ((a % TAU) + TAU) % TAU;
-  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-
-  function xf(s, p) {                       // 局部座標 → 畫布座標（y 向上）
-    const x = s.flip ? -p[0] : p[0], y = p[1], t = (s.rot || 0) * D;
-    return [s.x + x * Math.cos(t) - y * Math.sin(t), s.y + x * Math.sin(t) + y * Math.cos(t)];
-  }
-  function localPoly(s) {
-    switch (s.type) {
-      case 'rect': return [[0,0],[s.w,0],[s.w,s.h],[0,s.h]];
-      case 'tri_eq': return [[0,0],[s.s,0],[s.s/2, s.s*Math.sqrt(3)/2]];
-      case 'tri_iso': return [[0,0],[s.leg,0],[0,s.leg]];
-      case 'tri_right': return [[0,0],[s.w,0],[0,s.h]];
-      case 'trap': return [[0,0],[s.b,0],[s.off+s.a,s.h],[s.off,s.h]];
-      case 'para': return [[0,0],[s.w,0],[s.w+s.off,s.h],[s.off,s.h]];
-    }
-    return null;
-  }
-  const poly = s => { const p = localPoly(s); return p && p.map(q => xf(s, q)); };
-  const L = (p, q) => ({k:'L', p, q});
-  const A = (c, r, a0, sw) => ({k:'A', c, r, a0: norm(a0), sw});
-  const at = (c, r, a) => [c[0] + r*Math.cos(a), c[1] + r*Math.sin(a)];
-
-  function prims(s) {
-    const P = poly(s);
-    if (P) return P.map((p, i) => L(p, P[(i+1) % P.length]));
-    const c = [s.x, s.y], a0 = (s.start || 0) * D, sw = Math.min(360, s.sweep || 360) * D;
-    const full = (s.sweep || 360) >= 359.999;
-    switch (s.type) {
-      case 'circle': return [A(c, s.r, 0, TAU)];
-      case 'arc': return [A(c, s.r, a0, sw)];
-      case 'sector': return full ? [A(c, s.r, 0, TAU)] :
-        [A(c, s.r, a0, sw), L(c, at(c,s.r,a0)), L(c, at(c,s.r,a0+sw))];
-      case 'ring': {
-        const o = [A(c, s.r, a0, sw), A(c, s.r2, a0, sw)];
-        if (!full) o.push(L(at(c,s.r2,a0), at(c,s.r,a0)), L(at(c,s.r2,a0+sw), at(c,s.r,a0+sw)));
-        return o;
-      }
-      case 'stadium': {
-        const t = (s.rot || 0) * D, c2 = xf(s, [s.L, 0]), c1 = c;
-        const dir = s.flip ? Math.PI : 0; // flip 時直線段向左
-        const b = t + dir;
-        return [A(c1, s.r, b + Math.PI/2, Math.PI), A(c2, s.r, b - Math.PI/2, Math.PI),
-          L(at(c1,s.r,b-Math.PI/2), at(c2,s.r,b-Math.PI/2)), L(at(c1,s.r,b+Math.PI/2), at(c2,s.r,b+Math.PI/2))];
-      }
-      case 'seg': case 'arrow': return [L(c, xf(s, [s.len, 0]))];
-    }
-    return [];
-  }
-
-  function inAngle(s, pt) {
-    if ((s.sweep || 360) >= 359.999) return true;
-    return norm(Math.atan2(pt[1]-s.y, pt[0]-s.x) - (s.start||0)*D) <= s.sweep*D;
-  }
-  function contains(s, pt) {
-    const P = poly(s);
-    if (P) {
-      let c = false;
-      for (let i = 0, j = P.length-1; i < P.length; j = i++) {
-        const a = P[i], b = P[j];
-        if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1]) + a[0]) c = !c;
-      }
-      return c;
-    }
-    const d = dist(pt, [s.x, s.y]);
-    if (s.type === 'circle') return d < s.r;
-    if (s.type === 'sector') return d < s.r && inAngle(s, pt);
-    if (s.type === 'ring') return d < s.r && d > s.r2 && inAngle(s, pt);
-    if (s.type === 'stadium') {
-      const c1 = [s.x, s.y], c2 = xf(s, [s.L, 0]);
-      if (dist(pt,c1) < s.r || dist(pt,c2) < s.r) return true;
-      const ux = (c2[0]-c1[0])/s.L, uy = (c2[1]-c1[1])/s.L, vx = pt[0]-c1[0], vy = pt[1]-c1[1];
-      const u = vx*ux + vy*uy, v = -vx*uy + vy*ux;
-      return u > 0 && u < s.L && Math.abs(v) < s.r;
-    }
-    return false;
-  }
-  const isArea = s => !['arc','seg','arrow'].includes(s.type) && s.role !== 'line';
-
-  function makeInside(shapes, rule) {
-    const list = shapes.filter(isArea);
-    return pt => {
-      if (rule === 'layer') {
-        let v = false;
-        for (const s of list) if (contains(s, pt)) v = s.role === 'fill';
-        return v;
-      }
-      let n = 0;
-      for (const s of list) if (contains(s, pt)) { if (s.role === 'cut') return false; n++; }
-      return rule === 'overlap' ? n >= 2 : n % 2 === 1;
-    };
-  }
-
-  function ends(pr) {
-    if (pr.k === 'L') return [pr.p, pr.q];
-    return [at(pr.c, pr.r, pr.a0), at(pr.c, pr.r, pr.a0 + pr.sw)];
-  }
-  function intersect(a, b, tol) {
-    if (a.k === 'L' && b.k === 'L') {
-      const r = [a.q[0]-a.p[0], a.q[1]-a.p[1]], s = [b.q[0]-b.p[0], b.q[1]-b.p[1]];
-      const den = r[0]*s[1] - r[1]*s[0];
-      if (Math.abs(den) < 1e-12 * Math.hypot(...r) * Math.hypot(...s)) return [];
-      const t = ((b.p[0]-a.p[0])*s[1] - (b.p[1]-a.p[1])*s[0]) / den;
-      return [[a.p[0]+t*r[0], a.p[1]+t*r[1]]];
-    }
-    if (a.k === 'A' && b.k === 'L') return intersect(b, a, tol);
-    if (a.k === 'L') {
-      const dx = a.q[0]-a.p[0], dy = a.q[1]-a.p[1], len = Math.hypot(dx,dy);
-      if (len < tol) return [];
-      const ux = dx/len, uy = dy/len;
-      const t = (b.c[0]-a.p[0])*ux + (b.c[1]-a.p[1])*uy;
-      const f = [a.p[0]+t*ux, a.p[1]+t*uy], h = dist(f, b.c);
-      if (Math.abs(h - b.r) <= tol*4) return [f];
-      if (h > b.r) return [];
-      const w = Math.sqrt(b.r*b.r - h*h);
-      return [[f[0]-w*ux, f[1]-w*uy], [f[0]+w*ux, f[1]+w*uy]];
-    }
-    const d = dist(a.c, b.c);
-    if (d < tol) return [];
-    if (d > a.r + b.r + tol*4 || d < Math.abs(a.r - b.r) - tol*4) return [];
-    const x = (d*d + a.r*a.r - b.r*b.r) / (2*d);
-    const ux = (b.c[0]-a.c[0])/d, uy = (b.c[1]-a.c[1])/d;
-    const f = [a.c[0]+x*ux, a.c[1]+x*uy];
-    if (Math.abs(d-(a.r+b.r)) <= tol*4 || Math.abs(d-Math.abs(a.r-b.r)) <= tol*4) return [f];
-    const h = Math.sqrt(Math.max(0, a.r*a.r - x*x));
-    return [[f[0]-h*uy, f[1]+h*ux], [f[0]+h*uy, f[1]-h*ux]];
-  }
-
-  function on(pr, p, tol) {
-    if (pr.k === 'L') {
-      const l = dist(pr.p, pr.q);
-      return dist(p, pr.p) + dist(p, pr.q) - l <= tol*10;
-    }
-    if (pr.sw >= TAU - 1e-9) return true;
-    const t = norm(Math.atan2(p[1]-pr.c[1], p[0]-pr.c[0]) - pr.a0), e = tol*20/pr.r;
-    return t <= pr.sw + e || t >= TAU - e;
-  }
-
-  function split(pr, pts, tol) {
-    if (pr.k === 'L') {
-      const dx = pr.q[0]-pr.p[0], dy = pr.q[1]-pr.p[1], len = Math.hypot(dx,dy);
-      if (len < tol) return [];
-      const ts = [0, len];
-      for (const p of pts) {
-        const t = ((p[0]-pr.p[0])*dx + (p[1]-pr.p[1])*dy)/len;
-        const h = Math.abs((p[0]-pr.p[0])*dy - (p[1]-pr.p[1])*dx)/len;
-        if (h <= tol*5 && t > tol && t < len-tol) ts.push(t);
-      }
-      ts.sort((a,b)=>a-b);
-      const out = [], P = t => [pr.p[0]+dx*t/len, pr.p[1]+dy*t/len];
-      let prev = ts[0];
-      for (const t of ts.slice(1)) if (t-prev > tol*5) { out.push(L(P(prev), P(t))); prev = t; }
-      return out;
-    }
-    const eps = tol*5/pr.r, ts = [0, pr.sw];
-    const add = t => { if (t > eps && t < pr.sw-eps) ts.push(t); };
-    for (let q = 0; q < 4; q++) add(norm(q*Math.PI/2 - pr.a0));
-    for (const p of pts) if (Math.abs(dist(p, pr.c)-pr.r) <= tol*5)
-      add(norm(Math.atan2(p[1]-pr.c[1], p[0]-pr.c[0]) - pr.a0));
-    ts.sort((a,b)=>a-b);
-    const out = []; let prev = 0;
-    for (const t of ts.slice(1)) if (t-prev > eps) { out.push({k:'A', c:pr.c, r:pr.r, a0:pr.a0+prev, sw:t-prev}); prev = t; }
-    return out;
-  }
-  const mid = e => e.k === 'L' ? [(e.p[0]+e.q[0])/2, (e.p[1]+e.q[1])/2] : at(e.c, e.r, e.a0+e.sw/2);
-  const elen = e => e.k === 'L' ? dist(e.p, e.q) : e.r*e.sw;
-
-  function sizeOf(allPrims) {
-    let m = 1;
-    for (const p of allPrims) m = Math.max(m, p.k === 'L' ? dist(p.p,p.q) : p.r);
-    return m;
-  }
-
-  /* 分項累加：總量 = k×π + c */
-  function acc() { return {k:0, c:0, odd:false, arcs:new Map()}; }
-  function addArcTerm(t, factor, dTheta) {
-    const key = Math.round(factor*1e6);
-    const o = t.arcs.get(key) || {factor, th:0};
-    o.th += dTheta; t.arcs.set(key, o);
-  }
-  const R = l => Math.abs(2*l - Math.round(2*l)) < 1e-6 ? l : Math.round(l);   // 邊長四捨五入到整數（剛好是 .5 的保留）
-  const slanted = e => { const dx = Math.abs(e.q[0]-e.p[0]), dy = Math.abs(e.q[1]-e.p[1]), l = Math.hypot(dx, dy); return dx > 1e-6*l && dy > 1e-6*l; };
-  function addLen(t, e, rs) {
-    if (e.k === 'A') addArcTerm(t, e.r, e.sw);
-    else {
-      let l = elen(e); if (rs) l = R(l);   // 直線邊長四捨五入成整數（圖不按比例）
-      t.c += l;
-      if (Math.abs(l*1000 - Math.round(l*1000)) > 1e-3) t.odd = true;
-    }
-  }
-  function finish(t) {
-    for (const {factor, th} of t.arcs.values()) {
-      const deg = th/D;
-      if (Math.abs(deg - Math.round(deg)) < 1e-4) t.k += factor*Math.round(deg)/180;
-      else { t.c += factor*th; t.odd = true; }
-    }
-    const clean = v => Math.abs(v) < 1e-7 ? 0 : v;
-    const k = clean(t.k), c = clean(t.c), v = k*3.14 + c;
-    const odd = t.odd || Math.abs(v*10000 - Math.round(v*10000)) > 0.02;
-    return {k, c, value: Math.round(v*10000)/10000, exact: k*Math.PI + c, odd};
-  }
-
-  function analyze(fig) {
-    const rs = true;   // 斜邊一律四捨五入成整數（圖不按比例）
-    const shapes = fig.shapes.filter(s => s.type !== 'arrow');
-    const items = [];
-    shapes.forEach(s => prims(s).forEach(p => items.push({p, s})));
-    const S = sizeOf(items.map(i => i.p)), tol = S*1e-7, eps = S*3e-6;
-    const pts = [];
-    for (const i of items) pts.push(...ends(i.p));
-    for (let i = 0; i < items.length; i++) for (let j = i+1; j < items.length; j++)
-      pts.push(...intersect(items[i].p, items[j].p, tol).filter(p => on(items[i].p,p,tol) && on(items[j].p,p,tol)));
-    const uniq = new Map(), order = [];
-    for (const it of items) for (const e of split(it.p, pts, tol)) {
-      const m = mid(e), l = elen(e);
-      const key = e.k + Math.round(m[0]/(S*1e-3)) + ',' + Math.round(m[1]/(S*1e-3));
-      const bucket = uniq.get(key) || [];
-      let u = bucket.find(o => dist(o.m, m) < tol*50 && Math.abs(o.l-l) < tol*50);
-      if (!u) { u = {e, m, l, colors:new Set()}; bucket.push(u); uniq.set(key, bucket); order.push(u); }
-      if (it.s.line === 'red' || it.s.line === 'blue') u.colors.add(it.s.line);
-    }
-    const inside = makeInside(shapes, fig.rule || 'layer');
-    const boundary = [], P = acc(), Ar = acc(), red = acc(), blue = acc();
-    let hasRed = false, hasBlue = false;
-    for (const u of order) {
-      const e = u.e, m = u.m;
-      if (u.colors.has('red')) { addLen(red, e, rs); hasRed = true; }
-      if (u.colors.has('blue')) { addLen(blue, e, rs); hasBlue = true; }
-      let n;
-      if (e.k === 'L') { const dx = e.q[0]-e.p[0], dy = e.q[1]-e.p[1]; n = [-dy/u.l, dx/u.l]; }
-      else n = [(e.c[0]-m[0])/e.r, (e.c[1]-m[1])/e.r];       // 指向左側（圓心）
-      const left = inside([m[0]+n[0]*eps, m[1]+n[1]*eps]);
-      const right = inside([m[0]-n[0]*eps, m[1]-n[1]*eps]);
-      if (left === right) continue;
-      const rev = !left;
-      boundary.push({e, rev, colors:[...u.colors]});
-      addLen(P, e, rs);
-      if (e.k === 'L') {
-        const a = rev ? e.q : e.p, b = rev ? e.p : e.q;
-        Ar.c += (a[0]*b[1] - b[0]*a[1])/2;
-      } else {
-        const t0 = rev ? e.a0+e.sw : e.a0, t1 = rev ? e.a0 : e.a0+e.sw;
-        addArcTerm(Ar, e.r*e.r/2*(rev?-1:1), e.sw);
-        Ar.c += (e.c[0]*e.r*(Math.sin(t1)-Math.sin(t0)) - e.c[1]*e.r*(Math.cos(t1)-Math.cos(t0)))/2;
-      }
-    }
-    return {boundary, perimeter: finish(P), area: finish(Ar), red: finish(red), blue: finish(blue), hasRed, hasBlue};
-  }
-
-  return {R, D, TAU, xf, poly, prims, contains, analyze, at, dist, ends, mid, norm};
-})();
-
-
-/* ===== 圖形模組（對應周長／面積題型） ===== */
-const Templates = (() => {
-  let n = 0;
-  const S = (type, o) => Object.assign({id:'s' + Date.now().toString(36) + (n++), type, x:0, y:0, rot:0, flip:false, role:'fill', line:'solid', lab:'none', ang:false}, o);
-  const cut = (type, o) => S(type, Object.assign({role:'cut'}, o));
-  const sec = (x,y,r,start,sweep,o) => S('sector', Object.assign({x,y,r,start,sweep}, o));
-  const arc = (x,y,r,start,sweep,o) => S('arc', Object.assign({x,y,r,start,sweep,role:'line'}, o));
-  const seg = (x,y,x2,y2,o) => S('seg', Object.assign({x,y,len:Math.hypot(x2-x,y2-y),rot:Math.atan2(y2-y,x2-x)*180/Math.PI,role:'line'}, o));
-  const dim = (a,b,off) => ({id:'d'+(n++), a, b, off: off||0, text:''});
-  const F = (shapes, rule, dims) => ({shapes, rule: rule || 'layer', dims: dims || []});
-  const h3 = Math.sqrt(3)/2;
-
-  const list = [
-  /* 圓與扇形 */
-  {g:'圓與扇形', id:'circle', name:'完整圓', p:[['r','半徑',5]], make:v=>F([S('circle',{r:v.r,lab:'r'})])},
-  {g:'圓與扇形', id:'half', name:'半圓 180°', p:[['d','直徑',10]], make:v=>F([sec(0,0,v.d/2,0,180,{lab:'d'})])},
-  {g:'圓與扇形', id:'quarter', name:'1/4 圓 90°', p:[['r','半徑',8]], make:v=>F([sec(0,0,v.r,0,90,{lab:'r',ang:true})])},
-  {g:'圓與扇形', id:'three', name:'3/4 圓 270°', p:[['r','半徑',10]], make:v=>F([sec(0,0,v.r,0,270,{lab:'r',ang:true})])},
-  {g:'圓與扇形', id:'sector', name:'任意扇形', p:[['r','半徑',12],['a','圓心角',120]], make:v=>F([sec(0,0,v.r,90-v.a/2,v.a,{lab:'r',ang:true})])},
-  {g:'圓與扇形', id:'ring', name:'同心圓環', p:[['R','大圓半徑',10],['r','小圓半徑',6]], check:v=>v.r<v.R||'小圓半徑要比大圓半徑小',
-    make:v=>F([S('circle',{r:v.R,lab:'r'}), cut('circle',{r:v.r,lab:'r'})])},
-  {g:'圓與扇形', id:'ringsec', name:'扇形環（花園步道）', p:[['R','大半徑',24],['r','小半徑',12],['a','圓心角',60]], check:v=>v.r<v.R||'小半徑要比大半徑小',
-    make:v=>F([S('ring',{r:v.R,r2:v.r,start:90-v.a/2,sweep:v.a,lab:'r',ang:true})])},
-  /* 方形組合 */
-  {g:'正方形・長方形', id:'sq_circle', name:'正方形挖內切圓', p:[['s','邊長',10]],
-    make:v=>F([S('rect',{w:v.s,h:v.s,lab:'side'}), cut('circle',{x:v.s/2,y:v.s/2,r:v.s/2})])},
-  {g:'正方形・長方形', id:'sq_quarter', name:'正方形挖 1/4 圓', p:[['s','邊長',10]],
-    make:v=>F([S('rect',{w:v.s,h:v.s,lab:'side'}), cut('sector',{x:0,y:0,r:v.s,start:0,sweep:90})])},
-  {g:'正方形・長方形', id:'sq_bow', name:'正方形內弓形（1/4 圓－三角形）', p:[['s','邊長',10]],
-    make:v=>F([sec(0,0,v.s,0,90), cut('tri_iso',{leg:v.s}), S('rect',{w:v.s,h:v.s,role:'line',lab:'side'})])},
-  {g:'正方形・長方形', id:'star4', name:'四角星形（四角挖 1/4 圓）', p:[['s','邊長',20]], make:v=>{const s=v.s,r=s/2;return F([
-    S('rect',{w:s,h:s,line:'dashed',lab:'side'}), cut('sector',{x:0,y:0,r,start:0,sweep:90}), cut('sector',{x:s,y:0,r,start:90,sweep:90}),
-    cut('sector',{x:s,y:s,r,start:180,sweep:90}), cut('sector',{x:0,y:s,r,start:270,sweep:90})]);}},
-  {g:'正方形・長方形', id:'concave', name:'長方形內凹兩半圓', p:[['w','長',30],['h','寬',16]], check:v=>v.h<v.w||'長要大於寬',
-    make:v=>F([S('rect',{w:v.w,h:v.h,line:'dashed',lab:'side'}), cut('sector',{x:0,y:v.h/2,r:v.h/2,start:270,sweep:180}), cut('sector',{x:v.w,y:v.h/2,r:v.h/2,start:90,sweep:180}),
-      seg(0,0,v.w,0), seg(0,v.h,v.w,v.h)])},
-  {g:'正方形・長方形', id:'convex', name:'正方形上方外凸半圓', p:[['s','邊長',10]],
-    make:v=>F([S('rect',{w:v.s,h:v.s,line:'dashed',lab:'side'}), sec(v.s/2,v.s,v.s/2,0,180), seg(0,0,v.s,0), seg(0,0,0,v.s), seg(v.s,0,v.s,v.s)])},
-  {g:'正方形・長方形', id:'shift', name:'割補：一邊凸、一邊凹', p:[['s','邊長',20]],
-    make:v=>F([S('rect',{w:v.s,h:v.s,line:'dashed',lab:'side'}), sec(v.s/2,v.s,v.s/2,0,180), cut('sector',{x:v.s/2,y:0,r:v.s/2,start:0,sweep:180}),
-      seg(0,0,0,v.s), seg(v.s,0,v.s,v.s)])},
-  {g:'正方形・長方形', id:'corners', name:'正方形四角外接 3/4 圓', p:[['s','邊長',12]], make:v=>{const s=v.s,r=s/2;return F([
-    S('rect',{w:s,h:s,line:'dashed',lab:'side'}), sec(0,0,r,90,270), sec(s,0,r,180,270), sec(s,s,r,270,270), sec(0,s,r,0,270)]);}},
-  /* 跑道 */
-  {g:'跑道形', id:'track', name:'跑道形（兩端半圓＋直線）', p:[['L','直線長',80],['r','半圓半徑',30]],
-    make:v=>F([S('stadium',{L:v.L,r:v.r}), seg(0,-v.r,0,v.r,{line:'dashed'}), seg(v.L,-v.r,v.L,v.r,{line:'dashed'})],'layer',
-      [dim([0,-v.r],[v.L,-v.r],-1), dim([0,0],[0,v.r],0)])},
-  {g:'跑道形', id:'lanes', name:'雙跑道（紅線內圈・藍線外圈）', p:[['L','直線長',80],['r','內圈半徑',30],['w','道寬',5]],
-    make:v=>F([S('stadium',{L:v.L,r:v.r+v.w,line:'blue'}), cut('stadium',{L:v.L,r:v.r,line:'red'}), seg(0,-v.r-v.w,0,v.r+v.w,{line:'dashed'}), seg(v.L,-v.r-v.w,v.L,v.r+v.w,{line:'dashed'})],'layer',
-      [dim([0,-v.r-v.w],[v.L,-v.r-v.w],-1), dim([0,0],[0,v.r],0), dim([v.L,v.r],[v.L,v.r+v.w],0)])},
-  /* 三角形 */
-  {g:'三角形組合', id:'eq3', name:'正三角形三角 60° 扇形', p:[['s','三角形邊長',24]], make:v=>{const s=v.s,r=s/2;return F([
-    S('tri_eq',{s,role:'line',line:'dashed',lab:'side'}), sec(0,0,r,0,60,{ang:true}), sec(s,0,r,120,60), sec(s/2,s*h3,r,240,60)]);}},
-  {g:'三角形組合', id:'eqarc', name:'正三角形三段弧（弧邊三角形）', p:[['s','邊長',10]], make:v=>{const s=v.s;return F([
-    sec(0,0,s,0,60,{line:'solid'}), sec(s,0,s,120,60), sec(s/2,s*h3,s,240,60), S('tri_eq',{s,role:'line',line:'dashed',lab:'side'})],'layer');}},
-  {g:'三角形組合', id:'isobow', name:'等腰直角三角形＋半圓', p:[['d','斜邊（直徑）',12]], make:v=>{const r=v.d/2;return F([
-    sec(r,0,r,0,180), cut('tri_right',{x:r,y:0,w:r,h:r}), cut('tri_right',{x:r,y:0,w:r,h:r,flip:true})],'layer',[dim([0,0],[v.d,0],-1)]);}},
-  {g:'三角形組合', id:'tri_semi', name:'直角三角形挖半圓', p:[['w','底',20],['h','高',20]], make:v=>{const r=Math.min(v.w,v.h)/4;return F([
-    S('tri_right',{w:v.w,h:v.h,lab:'side'}), cut('sector',{x:v.w/2.5,y:0,r,start:0,sweep:180,lab:'d'})]);}},
-  /* 多段半圓 */
-  {g:'半圓接力・翻轉弧', id:'three_semi', name:'大半圓＋兩個小半圓（同側）', p:[['a','左直徑',8],['b','右直徑',12]],
-    make:v=>{const R=(v.a+v.b)/2;return F([sec(R,0,R,0,180), cut('sector',{x:v.a/2,y:0,r:v.a/2,start:0,sweep:180}), cut('sector',{x:v.a+v.b/2,y:0,r:v.b/2,start:0,sweep:180})],'layer',
-      [dim([0,0],[v.a,0],-1), dim([v.a,0],[v.a+v.b,0],-1)]);}},
-  {g:'半圓接力・翻轉弧', id:'flip_s', name:'翻轉弧（半圓一上一下）', p:[['d','大圓直徑',20]], make:v=>{const R=v.d/2,r=R/2;return F([
-    sec(R,0,R,0,180), cut('sector',{x:r,y:0,r,start:0,sweep:180}), sec(R+r,0,r,180,180)],'layer',[dim([0,0],[R,0],1), dim([0,-R],[v.d,-R],-1)]);}},
-  {g:'半圓接力・翻轉弧', id:'paths', name:'紅藍路徑比長短', p:[['a','第一段直徑',30],['b','第二段直徑',20]],
-    make:v=>{const T=v.a+v.b;return F([arc(T/2,0,T/2,0,180,{line:'red'}), arc(v.a/2,0,v.a/2,180,180,{line:'blue'}), arc(v.a+v.b/2,0,v.b/2,180,180,{line:'blue'}), seg(0,0,T,0,{line:'dashed'})],'layer',
-      [dim([0,0],[v.a,0],1), dim([v.a,0],[T,0],1)]);}},
-  {g:'半圓接力・翻轉弧', id:'relay', name:'連續小半圓 vs 大半圓', p:[['d','總長',30],['k','小半圓個數',3]], check:v=>(Number.isInteger(v.k)&&v.k>=2&&v.k<=8)||'個數請填 2 到 8 的整數',
-    make:v=>{const w=v.d/v.k, a=[arc(v.d/2,0,v.d/2,0,180,{line:'red'})]; for(let i=0;i<v.k;i++)a.push(arc(w*i+w/2,0,w/2,180,180,{line:'blue'}));
-      a.push(seg(0,0,v.d,0,{line:'dashed'})); return F(a,'layer',[dim([0,0],[w,0],1), dim([0,v.d/2*1.02],[v.d,v.d/2*1.02],1)]);}},
-  /* 題庫解析卷常見：梯形・平行四邊形・菱形・割補 */
-  {g:'梯形・平行四邊形・菱形', id:'para_semi', name:'平行四邊形挖半圓', p:[['w','底',35],['h','高',20],['off','斜出距離',8]], check:v=>(v.off<=v.w&&v.w>=Math.hypot(v.h,v.off))||'底要夠長，才放得下半圓',
-    make:v=>F([S('para',{w:v.w,h:v.h,off:v.off,lab:'side'}), cut('sector',{x:(v.w+v.off)/2,y:v.h/2,r:v.h/2,start:270,sweep:180,lab:'d'})])},
-  {g:'梯形・平行四邊形・菱形', id:'trap_circle', name:'梯形挖圓', p:[['a','上底',30],['b','下底',50],['r','圓半徑',15]], check:v=>(v.a>=2*v.r&&v.b>v.a)||'上底要不小於圓的直徑，下底要比上底長',
-    make:v=>F([S('trap',{a:v.a,b:v.b,h:2*v.r,off:(v.b-v.a)/2,lab:'side'}), cut('circle',{x:v.b/2,y:v.r,r:v.r,lab:'r'})])},
-  {g:'梯形・平行四邊形・菱形', id:'rhombus', name:'菱形挖圓（四個直角三角形）', p:[['a','橫向半對角線',12],['b','直向半對角線',9],['r','圓半徑',5]], check:v=>v.r<=v.a*v.b/Math.hypot(v.a,v.b)||'圓太大，超出菱形了',
-    make:v=>F([S('tri_right',{w:v.a,h:v.b}), S('tri_right',{w:v.a,h:v.b,flip:true}), S('tri_right',{w:v.a,h:v.b,rot:180}), S('tri_right',{w:v.a,h:v.b,rot:180,flip:true}), cut('circle',{r:v.r,lab:'r'})],'layer',
-      [dim([0,0],[v.a,0],0), dim([0,0],[0,v.b],0)])},
-  {g:'梯形・平行四邊形・菱形', id:'two_quarter', name:'長方形挖兩個 1/4 圓', p:[['w','長',24],['h','寬（大半徑）',15]], check:v=>(v.w>v.h&&v.w<2*v.h)||'長要比寬大，但小於寬的 2 倍',
-    make:v=>{const r=v.w-v.h;return F([S('rect',{w:v.w,h:v.h,lab:'side'}), cut('sector',{x:0,y:0,r:v.h,start:0,sweep:90}), cut('sector',{x:v.w,y:0,r,start:90,sweep:90})]);}},
-  {g:'圓與扇形', id:'q_plus_three', name:'1/4 大圓＋3/4 小圓', p:[['r','小半徑',12],['e','延長長度',10]],
-    make:v=>F([sec(0,0,v.r+v.e,0,90,{lab:'r'}), sec(0,0,v.r,90,270,{lab:'r'})])},
-  {g:'圓與扇形', id:'circle_sq', name:'圓內挖正方形（斜放）', p:[['r','圓半徑',5]],
-    make:v=>{const a=v.r*Math.SQRT2;return F([S('circle',{r:v.r,lab:'r'}), cut('tri_iso',{leg:v.r}), cut('tri_iso',{leg:v.r,rot:90}), cut('tri_iso',{leg:v.r,rot:180}), cut('tri_iso',{leg:v.r,rot:270})]);}},
-  {g:'三角形組合', id:'lune', name:'直角三角形＋三個半圓（彎月形）', p:[['a','直股一',12],['b','直股二',16]],
-    make:v=>{const a=v.a,b=v.b,c=Math.hypot(a,b),ang=(Math.atan2(a,b)/Math.PI*180);
-      /* 直角在原點；斜邊由 (0,b) 到 (a,0)，大半圓蓋住直角那一側 */
-      return F([sec(0,b/2,b/2,90,180), sec(a/2,0,a/2,180,180), S('tri_right',{w:a,h:b}),
-        cut('sector',{x:a/2,y:b/2,r:c/2,start:90+ang,sweep:180})],'layer',
-        [dim([0,0],[0,b],0), dim([0,0],[a,0],0), dim([0,b],[a,0],0)]);}},
-  /* 重疊 */
-  {g:'葉形・花瓣・重疊', id:'leaf', name:'葉形（兩個 1/4 圓重疊）', p:[['s','正方形邊長',10]],
-    make:v=>F([sec(0,0,v.s,0,90), sec(v.s,v.s,v.s,180,90), S('rect',{w:v.s,h:v.s,role:'line',lab:'side'})],'overlap')},
-  {g:'葉形・花瓣・重疊', id:'flower', name:'四瓣花（四個半圓重疊）', p:[['s','正方形邊長',20]], make:v=>{const s=v.s,r=s/2;return F([
-    sec(r,0,r,0,180), sec(s,r,r,90,180), sec(r,s,r,180,180), sec(0,r,r,270,180), S('rect',{w:s,h:s,role:'line',lab:'side'})],'overlap');}},
-  {g:'葉形・花瓣・重疊', id:'two_q', name:'兩扇形割補（長方形內）', p:[['s','正方形邊長',15]], make:v=>{const s=v.s;return F([
-    sec(0,0,s,0,90), sec(2*s,0,s,90,90), S('rect',{w:2*s,h:s,role:'line',lab:'side'}), seg(s,0,s,s,{line:'dashed'})]);}},
-  {g:'葉形・花瓣・重疊', id:'overlap_c', name:'兩圓重疊（自由調整）', p:[['r','半徑',6],['d','圓心距離',6]],
-    make:v=>F([S('circle',{r:v.r,lab:'r'}), S('circle',{x:v.d,r:v.r})],'overlap')},
-  ];
-  return {list, S};
-})();
-
-
-/* ===== SVG 繪圖：依實際數值等比例縮放 ===== */
-const Draw = (() => {
-  let uid = 0;
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const num = v => String(Math.round(v*100)/100);
-  const f = v => Math.round(v*100)/100;
-
-  /* 取得圖元上的關鍵點（吸附、標尺寸、量範圍用） */
-  function keyPoints(s) {
-    const out = [], P = Geo.poly(s);
-    if (P) {
-      P.forEach((p,i) => { const q = P[(i+1)%P.length]; out.push(p, [(p[0]+q[0])/2,(p[1]+q[1])/2]); });
-      if (s.type === 'rect' || s.type === 'para') out.push([(P[0][0]+P[2][0])/2, (P[0][1]+P[2][1])/2]);
-      return out;
-    }
-    if (s.type !== 'seg' && s.type !== 'arrow') out.push([s.x, s.y]);
-    if (s.type === 'stadium') out.push(Geo.xf(s, [s.L,0]));
-    for (const pr of Geo.prims(s)) {
-      out.push(...Geo.ends(pr));
-      if (pr.k === 'A') {
-        for (let i = 0; i < 4; i++) {
-          const t = Geo.norm(i*Math.PI/2 - pr.a0);
-          if (t <= pr.sw + 1e-9) out.push(Geo.at(pr.c, pr.r, i*Math.PI/2));
-        }
-        out.push(Geo.at(pr.c, pr.r, pr.a0 + pr.sw/2));
-      }
-    }
-    return out;
-  }
-  function bounds(fig) {
-    const pts = [];
-    fig.shapes.forEach(s => pts.push(...keyPoints(s)));
-    fig.dims.forEach(d => pts.push(d.a, d.b));
-    if (!pts.length) return [0,0,10,10];
-    const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
-    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-  }
-  function fit(fig, W, H, pad) {
-    const [x0,y0,x1,y1] = bounds(fig);
-    const s = Math.min((W-2*pad)/Math.max(x1-x0,1e-6), (H-2*pad)/Math.max(y1-y0,1e-6));
-    return {s, ox: W/2 - (x0+x1)/2*s, oy: H/2 + (y0+y1)/2*s};
-  }
-
-  function render(fig, o = {}) {
-    const W = o.w || 360, H = o.h || 250, fs = o.font || 14, unit = o.unit || '公分';
-    const id = 'g' + (++uid);
-    const T = o.view || fit(fig, W, H, o.pad != null ? o.pad : fs*2.7);
-    const X = p => [T.ox + p[0]*T.s, T.oy - p[1]*T.s];
-    const xy = p => { const q = X(p); return f(q[0]) + ' ' + f(q[1]); };
-    const an = Geo.analyze(fig);
-
-    function pathOf(e, rev, move) {
-      if (e.k === 'L') { const a = rev?e.q:e.p, b = rev?e.p:e.q; return (move?'M'+xy(a):'') + 'L' + xy(b); }
-      const t0 = rev ? e.a0+e.sw : e.a0, t1 = rev ? e.a0 : e.a0+e.sw, r = f(e.r*T.s);
-      const a = Geo.at(e.c,e.r,t0), b = Geo.at(e.c,e.r,t1);
-      if (e.sw > Math.PI*1.99) {
-        const m = Geo.at(e.c,e.r,(t0+t1)/2);
-        return (move?'M'+xy(a):'') + `A${r} ${r} 0 0 ${rev?1:0} ${xy(m)}A${r} ${r} 0 0 ${rev?1:0} ${xy(b)}`;
-      }
-      return (move?'M'+xy(a):'') + `A${r} ${r} 0 ${e.sw>Math.PI?1:0} ${rev?1:0} ${xy(b)}`;
-    }
-    /* 將邊界串成封閉路徑以便塗色 */
-    function fillPath() {
-      const rest = an.boundary.map(b => {
-        const [p,q] = Geo.ends(b.e);
-        return {b, s: b.rev?q:p, t: b.rev?p:q};
-      });
-      let d = '';
-      while (rest.length) {
-        let cur = rest.pop(); const start = cur.s;
-        d += pathOf(cur.b.e, cur.b.rev, true);
-        while (rest.length && Geo.dist(cur.t, start)*T.s > 0.5) {
-          let bi = 0, bd = Infinity;
-          rest.forEach((r,i) => { const dd = Geo.dist(r.s, cur.t); if (dd < bd) { bd = dd; bi = i; } });
-          if (bd*T.s > 1.5) break;
-          cur = rest.splice(bi,1)[0];
-          d += pathOf(cur.b.e, cur.b.rev, false);
-        }
-        d += 'Z';
-      }
-      return d;
-    }
-
-    let out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" class="figsvg" role="img" aria-label="複合圖形">`;
-    out += `<defs><pattern id="${id}h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#55554f" stroke-width="1.4"/></pattern></defs>`;
-    const fills = {gray:'#cdccc8', hatch:`url(#${id}h)`, sage:'#c3cdbd', blue:'#bfcad5', clay:'#dcc3b8', none:'none'};
-    const fillVal = o.print && !['gray','hatch','none'].includes(fig.shade) ? fills.gray : (fills[fig.shade] || fills.gray);
-    if (an.boundary.length) out += `<path d="${fillPath()}" fill="${fillVal}" fill-rule="nonzero" stroke="none"/>`;
-
-    const stroke = (d, color, w, dash) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`;
-    const full = s => Geo.prims(s).map(p => pathOf(p, false, true)).join('');
-    const COL = {red:'#b4584d', blue:'#4f6f94'}, INK = '#33332f';
-    /* 輔助虛線 */
-    for (const s of fig.shapes) if (s.type !== 'arrow' && s.line === 'dashed') out += stroke(full(s), '#66665f', 1.1, '5 4');
-    /* 只畫線的圖元 */
-    for (const s of fig.shapes) if ((s.role === 'line' || s.type === 'arc' || s.type === 'seg') && s.line !== 'dashed' && s.type !== 'arrow')
-      out += stroke(full(s), COL[s.line] || INK, COL[s.line] ? 2.8 : 1.3);
-    /* 邊界 */
-    for (const b of an.boundary) {
-      const c = b.colors[0];
-      out += stroke(pathOf(b.e, b.rev, true), COL[c] || INK, c ? 2.8 : 1.7);
-    }
-    if (o.highlight) for (const b of an.boundary) out += stroke(pathOf(b.e, b.rev, true), '#a8654f', 4.5, b.e.k==='L' ? '' : '');
-
-    const text = (p, t, extra='') => {
-      const w = [...t].reduce((n,c) => n + (c.charCodeAt(0) > 255 ? 1 : .58), 0) * fs;
-      const x = Math.max(w/2+2, Math.min(W-w/2-2, p[0])), y = Math.max(fs*.7, Math.min(H-fs*.7, p[1]));
-      return `<text x="${f(x)}" y="${f(y)}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="#1f1f1c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" ${extra}>${esc(t)}</text>`;
-    };
-    let labels = '';
-    /* 沿著圖形邊線的尺寸標註：往圖形內側平移，兩端畫延伸線和箭頭，一眼看出量的是哪一段 */
-    function edgeDim(a, b, ang, t) {
-      if (fig.dimStyle !== 'dash') return brace(a, b, 1, t);
-      const d = fs*1.05/T.s, n = [-Math.sin(ang), Math.cos(ang)];
-      const a2 = [a[0]+n[0]*d, a[1]+n[1]*d], b2 = [b[0]+n[0]*d, b[1]+n[1]*d];
-      const A = X(a2), B = X(b2), L = Math.hypot(B[0]-A[0], B[1]-A[1]) || 1, u = [(B[0]-A[0])/L, (B[1]-A[1])/L], v = [-u[1], u[0]];
-      const arrow = (P, k) => `<path d="M${f(P[0])} ${f(P[1])}L${f(P[0]+k*u[0]*9+v[0]*3.2)} ${f(P[1]+k*u[1]*9+v[1]*3.2)}L${f(P[0]+k*u[0]*9-v[0]*3.2)} ${f(P[1]+k*u[1]*9-v[1]*3.2)}Z" fill="#45463f"/>`;
-      out += `<path d="M${f(A[0])} ${f(A[1])}L${f(B[0])} ${f(B[1])}" stroke="#45463f" stroke-width="1.3" fill="none"/>` + arrow(A, 1) + arrow(B, -1);
-      for (const [p, q] of [[a, a2], [b, b2]]) { const P = X(p), Q = X(q); out += `<path d="M${f(P[0])} ${f(P[1])}L${f(Q[0])} ${f(Q[1])}" stroke="#45463f" stroke-width="1" fill="none"/>`; }
-      labels += text([(A[0]+B[0])/2, (A[1]+B[1])/2], t);
-    }
-    /* 尺寸線：off≠0 畫弧形虛線，off=0 直接畫在圖內 */
-    /* 大括號標註：括號貼著線段，尖端指向外側，長度寫在尖端外面 */
-    function brace(a, b, side, t) {
-      const A = X(a), B = X(b), dx = B[0]-A[0], dy = B[1]-A[1], L = Math.hypot(dx, dy) || 1;
-      const u = [dx/L, dy/L], v = [dy/L*side, -dx/L*side], g = 3, h = Math.min(fs*.8, L/5);
-      const P = (x, y) => f(A[0] + u[0]*x + v[0]*y) + ' ' + f(A[1] + u[1]*x + v[1]*y), m = L/2, k = g + h/2;
-      out += `<path d="M${P(0,g)}Q${P(0,k)} ${P(h,k)}L${P(m-h,k)}Q${P(m,k)} ${P(m,g+h)}Q${P(m,k)} ${P(m+h,k)}L${P(L-h,k)}Q${P(L,k)} ${P(L,g)}" stroke="#45463f" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
-      if (t) labels += text([A[0] + u[0]*m + v[0]*(g+h+fs*.85), A[1] + u[1]*m + v[1]*(g+h+fs*.85)], t);
-    }
-    function dimension(a, b, off, t, at = .5) {
-      if (fig.dimStyle !== 'dash') return brace(a, b, off < 0 ? -1 : 1, t);
-      const A = X(a), B = X(b), dx = B[0]-A[0], dy = B[1]-A[1], L = Math.hypot(dx,dy) || 1;
-      /* 畫布座標中，對應數學座標左法向量 */
-      const nx = dy/L, ny = -dx/L;
-      if (!off) {
-        out += `<path d="M${f(A[0])} ${f(A[1])}L${f(B[0])} ${f(B[1])}" stroke="#55554f" stroke-width="1" stroke-dasharray="4 3" fill="none"/>`;
-        if (t) {
-          /* 近乎垂直的線，文字放在右側，避免壓線 */
-          const side = Math.abs(dx) < Math.abs(dy)*.25 ? ([...t].reduce((n,c) => n + (c.charCodeAt(0) > 255 ? 1 : .58), 0)*fs/2 + 3) : 0;
-          labels += text([A[0]+dx*at + side, A[1]+dy*at], t);
-        }
-      } else {
-        const h = off*fs*1.7, M = [(A[0]+B[0])/2+nx*h, (A[1]+B[1])/2+ny*h];
-        out += `<path d="M${f(A[0])} ${f(A[1])}Q${f((A[0]+B[0])/2+nx*h*2)} ${f((A[1]+B[1])/2+ny*h*2)} ${f(B[0])} ${f(B[1])}" stroke="#66665f" stroke-width="1" stroke-dasharray="4 3" fill="none"/>`;
-        if (t) {
-          const tw = t.length*fs*.35;
-          labels += text([M[0] + (Math.abs(nx) > .7 ? Math.sign(nx*off)*tw*.35 : 0), M[1]], t);
-        }
-      }
-    }
-    for (const s of fig.shapes) {
-      if (s.type === 'arrow') {
-        const a = X([s.x,s.y]), b = X(Geo.xf(s,[s.len,0])), g = Math.atan2(b[1]-a[1], b[0]-a[0]);
-        const w = k => `${f(b[0]-10*Math.cos(g+k))} ${f(b[1]-10*Math.sin(g+k))}`;
-        out += stroke(`M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}M${w(.45)}L${f(b[0])} ${f(b[1])}L${w(-.45)}`, '#7a5b4d', 2);
-        continue;
-      }
-      const P = Geo.poly(s);
-      if (s.lab === 'side') {
-        if (P) {
-          const sg = s.flip ? -1 : 1;
-          const put = (i, j) => dimension(P[i], P[j], -sg, num(Geo.dist(P[i],P[j])) + ' ' + unit);
-          if (s.type === 'rect') { put(0,1); if (Math.abs(s.w-s.h) > 1e-9) put(1,2); }
-          else if (s.type === 'tri_right') { put(0,1); put(2,0); }
-          else if (s.type === 'tri_iso') { put(0,1); }
-          else if (s.type === 'tri_eq') put(0,1);
-          else if (s.type === 'trap') { put(0,1); put(2,3); const t = Geo.xf(s,[s.off,s.h]), u = Geo.xf(s,[s.off,0]); dimension(u, t, 0, num(s.h)+' '+unit); }
-          else if (s.type === 'para') { put(0,1); const hx = Math.max(s.off, s.w*0.12); dimension(Geo.xf(s,[hx,0]), Geo.xf(s,[hx,s.h]), 0, num(s.h)+' '+unit); }
-        } else if (s.type === 'seg') dimension([s.x,s.y], Geo.xf(s,[s.len,0]), -1, num(s.len)+' '+unit);
-      }
-      if ((s.lab === 'r' || s.lab === 'd') && s.r) {
-        const sweep = s.sweep || 360, c = [s.x,s.y];
-        const start = (s.start || 0)*Geo.D;
-        const isSec = s.type !== 'circle' && sweep < 360;
-        if (s.lab === 'd') {
-          const a = isSec ? start : 0;
-          const p = Geo.at(c,s.r,a), q = Geo.at(c,s.r,a+Math.PI);
-          dimension(p, q, isSec && sweep === 180 ? -1 : 0, num(2*s.r)+' '+unit);
-        } else if (s.type === 'ring') {
-          const a = isSec ? start : -20*Geo.D, b = isSec ? start + sweep*Geo.D : 200*Geo.D;
-          /* 扇形環：半徑用弧形尺寸線拉到圖形外側，避免和圓心角擠在一起 */
-          dimension(c, Geo.at(c,s.r2,a), isSec ? -1 : 0, num(s.r2)+' '+unit);
-          dimension(c, Geo.at(c,s.r,b), isSec ? 1 : 0, num(s.r)+' '+unit);
-        } else {
-          const a = isSec ? start : (fig.shapes.indexOf(s) % 2 ? 150 : -25)*Geo.D;
-          if (isSec) edgeDim(c, Geo.at(c,s.r,a), a, num(s.r)+' '+unit);
-          else dimension(c, Geo.at(c,s.r,a), 0, num(s.r)+' '+unit);
-        }
-      }
-      if (s.ang && s.sweep && s.sweep < 360) {
-        const C = X([s.x,s.y]), a0 = (s.start||0)*Geo.D, sw = s.sweep*Geo.D;
-        const ar = Math.min(fs*1.35, (s.r2 || s.r)*T.s*.4);
-        const q = (a, r) => [C[0] + r*Math.cos(a), C[1] - r*Math.sin(a)];
-        const pt = p => f(p[0])+' '+f(p[1]);
-        if (s.type === 'ring') out += stroke(`M${pt(q(a0, s.r2*T.s))}L${pt(C)}L${pt(q(a0+sw, s.r2*T.s))}`, '#66665f', 1, '4 3');
-        if (Math.abs(s.sweep-90) < 1e-6) {
-          const m = ar*.65, u = q(a0,m), v = q(a0+sw,m);
-          out += stroke(`M${pt(u)}L${pt([u[0]+v[0]-C[0], u[1]+v[1]-C[1]])}L${pt(v)}`, INK, 1);
-        } else {
-          out += stroke(`M${pt(q(a0,ar))}A${f(ar)} ${f(ar)} 0 ${sw>Math.PI?1:0} 0 ${pt(q(a0+sw,ar))}`, INK, 1);
-          labels += text(q(a0+sw/2, ar + fs*1.05), num(s.sweep)+'°');
-        }
-      }
-    }
-    for (const d of fig.dims) {
-      if (d.hide) continue;
-      { const dl = Geo.dist(d.a,d.b), sl = Math.abs(d.a[0]-d.b[0]) > 1e-6*dl && Math.abs(d.a[1]-d.b[1]) > 1e-6*dl;
-      dimension(d.a, d.b, d.off, d.text || num(Geo.R(dl)) + ' ' + unit); }
-    }
-    out += labels;
-    if (o.sel) {
-      const s = fig.shapes.find(s => s.id === o.sel);
-      if (s) {
-        out += stroke(s.type === 'arrow' ? `M${xy([s.x,s.y])}L${xy(Geo.xf(s,[s.len,0]))}` : full(s), '#c27b55', 3, '7 4');
-        for (const p of keyPoints(s)) { const q = X(p); out += `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="3" fill="#c27b55"/>`; }
-      }
-    }
-    if (o.picks) for (const p of o.picks) { const q = X(p.p); out += `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="${p.on?7:3.5}" fill="${p.on?'#a8654f':'#fff'}" stroke="#a8654f" stroke-width="1.5"/>`; }
-    out += '</svg>';
-    return {svg: out, T, an};
-  }
-  return {render, keyPoints, bounds, esc, num};
-})();
-
-/* ===== 應用程式 ===== */
-(() => {
-'use strict';
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
-const esc = Draw.esc, num = Draw.num;
-const KEY = 'gws.bank.v1', DKEY = 'gws.draft.v1', PKEY = 'gws.pass.v1', OKEY = 'gws.print.v1', SKEY = 'gws.sent.v1';
-const clone = o => JSON.parse(JSON.stringify(o));
-const newId = () => 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-
-/* ---------- 儲存 ---------- */
-const mem = {};
-function warn(msg) { const w = $('#warn'); w.textContent = msg; w.hidden = false; }
-function load(k) {
-  try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }
-  catch (e) { return mem[k] || null; }
-}
-function store(k, v) {
-  mem[k] = v;
-  try { localStorage.setItem(k, JSON.stringify(v)); return true; }
-  catch (e) { warn('瀏覽器無法儲存（空間已滿或使用無痕模式）。請立刻用「匯出」把題目存成檔案。'); return false; }
-}
-
-/* ---------- 匯入資料清理（只接受已知欄位） ---------- */
-const TYPES = ['circle','sector','ring','arc','rect','tri_eq','tri_iso','tri_right','trap','para','stadium','seg','arrow'];
-const NEED = {circle:['r'],sector:['r','sweep'],ring:['r','r2','sweep'],arc:['r','sweep'],rect:['w','h'],tri_eq:['s'],tri_iso:['leg'],tri_right:['w','h'],trap:['a','b','h'],para:['w','h'],stadium:['L','r'],seg:['len'],arrow:['len']};
-const fin = (v, d=0) => Number.isFinite(+v) && Math.abs(+v) < 1e6 ? +v : d;
-const str = (v, n) => typeof v === 'string' ? v.slice(0,n) : '';
-const one = (v, list) => list.includes(v) ? v : list[0];
-const pt = p => Array.isArray(p) ? [fin(p[0]), fin(p[1])] : [0,0];
-function cleanFig(f) {
-  f = f || {};
-  const shapes = (Array.isArray(f.shapes) ? f.shapes.slice(0,40) : []).filter(s => s && TYPES.includes(s.type) && NEED[s.type].every(k => +s[k] > 0 && fin(s[k]) > 0)).map((s,i) => {
-    const o = {id: /^\w{1,24}$/.test(s.id) ? s.id : 's'+i+Math.random().toString(36).slice(2,6), type:s.type,
-      x:fin(s.x), y:fin(s.y), rot:fin(s.rot), flip:!!s.flip, role:one(s.role,['fill','cut','line']), line:one(s.line,['solid','dashed','red','blue']), lab:one(s.lab,['none','r','d','side']), ang:!!s.ang};
-    NEED[s.type].forEach(k => o[k] = fin(s[k]));
-    if ('start' in s) o.start = fin(s.start);
-    if (s.type === 'trap' || s.type === 'para') o.off = fin(s.off);
-    return o;
-  });
-  const dims = (Array.isArray(f.dims) ? f.dims.slice(0,30) : []).map((d,i) => ({id:'d'+i+Math.random().toString(36).slice(2,6), a:pt(d && d.a), b:pt(d && d.b), off:Math.max(-3,Math.min(3,fin(d && d.off))), text:str(d && d.text,20), hide:!!(d && d.hide)}));
-  return {shapes, dims, roundSlant:!!f.roundSlant, dimStyle:one(f.dimStyle,['brace','dash']), rule:one(f.rule,['layer','overlap']), shade:one(f.shade,['gray','hatch','sage','blue','clay','none'])};
-}
-function cleanStrokes(a) {
-  return (Array.isArray(a) ? a.slice(0,1500) : []).map(s => ({c:one(s && s.c,['pen','red']), p:(Array.isArray(s && s.p) ? s.p.slice(0,2000) : []).map(pt)})).filter(s => s.p.length);
-}
-function cleanItem(q) {
-  if (!q || typeof q !== 'object' || !q.fig) return null;
-  const sol = q.solution || {}, mine = q.mine || {};
-  const o = {id:/^\w{1,40}$/.test(q.id) ? q.id : newId(), title:str(q.title,30), author:str(q.author,20), seat:str(q.seat,3), question:str(q.question,200),
-    customQ:!!q.customQ, mode:one(q.mode,['peri','area','both']), unit:one(q.unit,['公分','公尺']), fig:cleanFig(q.fig),
-    mine:{peri:str(mine.peri,20), area:str(mine.area,20), red:str(mine.red,20), blue:str(mine.blue,20)},
-    solution:{idea:str(sol.idea,800), calc:str(sol.calc,1500), tips:str(sol.tips,800), strokes:cleanStrokes(sol.strokes), inkH:Math.max(420,Math.min(2000,fin(sol.inkH,420)))},
-    updated:fin0(q.updated)};
-  return o.fig.shapes.length ? o : null;
-}
-function fin0(v) { return Number.isFinite(+v) ? +v : Date.now(); }
-const bank = () => { const a = load(KEY); return Array.isArray(a) ? a.map(cleanItem).filter(Boolean) : []; };
-
-/* ---------- Firebase 雲端（學生繳交／老師接收） ---------- */
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyDE9nX5iJne585MScc3FmH2d5hLpw7CFYw",
-  authDomain: "composite-figure.firebaseapp.com",
-  projectId: "composite-figure",
-  storageBucket: "composite-figure.firebasestorage.app",
-  messagingSenderId: "432426479349",
-  appId: "1:432426479349:web:0eba28d656926a9b7cdfbc"
-};
-const COL = 'cfw_submissions', COL_ST = 'cfw_status';
-const CLOUD_ON = !!FIREBASE_CONFIG.projectId;
-const Cloud = {ready:false, user:null, subs:[], stat:{}, unsub:null};
-const FBURL = 'https://www.gstatic.com/firebasejs/10.12.2/';
-async function cloudInit() {
-  if (!CLOUD_ON) return;
-  try {
-    const [{initializeApp}, A, F] = await Promise.all([import(FBURL+'firebase-app.js'), import(FBURL+'firebase-auth.js'), import(FBURL+'firebase-firestore.js')]);
-    const app = initializeApp(FIREBASE_CONFIG);
-    Cloud.A = A; Cloud.F = F; Cloud.auth = A.getAuth(app); Cloud.db = F.getFirestore(app);
-    await A.setPersistence(Cloud.auth, A.browserSessionPersistence);   // 關掉分頁就自動登出老師帳號
-    A.onAuthStateChanged(Cloud.auth, u => { Cloud.user = u; teacherAuthChanged(); });
-    Cloud.ready = true; refreshStat();
-  } catch (e) { warn('雲端連線失敗，目前只能存在這台裝置。請確認網路後重新整理。'); }
-}
-const tBank = () => CLOUD_ON ? Cloud.subs : bank();
-function teacherAuthChanged() {
-  if (Cloud.unsub) { Cloud.unsub(); Cloud.unsub = null; }
-  Cloud.subs = [];
-  if (Cloud.user) {
-    const F = Cloud.F;
-    Cloud.unsub = F.onSnapshot(F.query(F.collection(Cloud.db, COL), F.orderBy('submittedAt', 'desc')), snap => {
-      Cloud.subs = snap.docs.map(d => {
-        const v = d.data(), q = cleanItem(v); if (!q) return null;
-        q.id = d.id; q.state = v.status || 'new'; q.note = v.note || ''; q.at = v.submittedAt ? v.submittedAt.toMillis() : q.updated;
-        return q;
-      }).filter(Boolean);
-      if (!$('#view-teacher').hidden) renderTeacher();
-    }, e => warn('讀取雲端題目失敗：' + (e.code === 'permission-denied' ? '這個帳號不是老師帳號，請檢查 Firestore 規則裡的 Email。' : e.message)));
-  }
-  if (!$('#view-teacher').hidden) renderTeacher();
-}
-/* 手寫筆跡瘦身：四捨五入並略過太近的點，避免超過 Firestore 單一文件 1MB 上限 */
-const slim = ss => ss.map(s => { const o = []; let l = null;
-  for (const p of s.p) { const x = Math.round(p[0]*10)/10, y = Math.round(p[1]*10)/10; if (!l || Math.hypot(x-l[0], y-l[1]) >= 1.5) { o.push([x,y]); l = [x,y]; } }
-  if (o.length < 2 && s.p.length) o.push(o[0]); return {c:s.c, p:o}; });
-async function sendQuestion(q) {
-  if (!q) return;
-  if (!Cloud.ready) return toast('還沒連上雲端，請確認網路後再試。');
-  if (!q.seat.trim() || !q.author.trim()) return toast('繳交前請先填座號和姓名（在「寫題目」那一步）。');
-  const sent = load(SKEY) || {};
-  const key = sent[q.id] ? sent[q.id].key : 'k' + Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2);
-  const c = cleanItem(q); c.solution.strokes = slim(c.solution.strokes);
-  const data = Object.assign(c, {key, status:'new', submittedAt: Cloud.F.serverTimestamp()});
-  if (JSON.stringify(data).length > 800000) return toast('手寫內容太多送不出去，請清掉部分手寫，或改用文字詳解。');
-  try {
-    await Cloud.F.setDoc(Cloud.F.doc(Cloud.db, COL, q.id), data);
-    sent[q.id] = {key, at: Date.now()}; store(SKEY, sent);
-    toast('✓ 已繳交給老師。'); if (!$('#view-bank').hidden) renderBank();
-  } catch (e) { toast(e.code === 'permission-denied' ? '老師已處理這題，不能再修改。想改的話，請換個題名另存新題再繳交。' : '繳交失敗，請檢查網路後再試。'); }
-}
-async function refreshStat() {
-  if (!Cloud.ready) return;
-  const sent = load(SKEY) || {}; let changed = false;
-  for (const id of Object.keys(sent)) {
-    try { const s = await Cloud.F.getDoc(Cloud.F.doc(Cloud.db, COL_ST, id)), v = s.exists() ? s.data() : null;
-      if (JSON.stringify(v) !== JSON.stringify(Cloud.stat[id])) { Cloud.stat[id] = v; changed = true; } } catch (e) {}
-  }
-  if (changed && !$('#view-bank').hidden) renderBank();
-}
-function sentTag(q) {
-  if (!CLOUD_ON) return '';
-  const r = (load(SKEY) || {})[q.id]; if (!r) return '<span class="tag warn">尚未繳交</span>';
-  if (q.updated > r.at + 1000) return '<span class="tag warn">修改後尚未重新繳交</span>';
-  const s = Cloud.stat[q.id], fresh = s && s.at >= r.at;
-  if (fresh && s.status === 'ok') return '<span class="tag">老師已採用 ✓</span>' + (s.note ? `<p class="muted">老師說：${esc(s.note)}</p>` : '');
-  if (fresh && s.status === 'revise') return '<span class="tag warn">老師請你修改</span>' + (s.note ? `<p class="muted">老師說：${esc(s.note)}</p>` : '');
-  return '<span class="tag">已繳交，等老師查看</span>';
-}
-const sendBtn = q => CLOUD_ON ? `<button data-send="${q.id}" class="primary">${(load(SKEY) || {})[q.id] ? '重新繳交' : '繳交給老師'}</button>` : '';
-const stateTag = q => CLOUD_ON ? {new:'<span class="tag warn">待看</span>', ok:'<span class="tag">已採用</span>', revise:'<span class="tag warn">請修改</span>'}[q.state || 'new'] : '';
-function renderCtl() {
-  const q = CLOUD_ON && Cloud.user && tBank().find(x => x.id === picked), c = $('#subCtl');
-  $('#fBar').hidden = $('#btnLogout').hidden = $('#btnBackup').hidden = !(CLOUD_ON && Cloud.user);
-  c.hidden = !q; if (!q) return;
-  const sig = q.id + '|' + q.state + '|' + q.note;
-  if (c.dataset.sig !== sig) { c.dataset.sig = sig; $('#selState').value = q.state || 'new'; $('#inNote').value = q.note || ''; }
-}
-
-
-/* ---------- 狀態 ---------- */
-function blank(mode='peri') {
-  return {id:newId(), title:'', author:'', seat:'', question:'', customQ:false, mode, unit:'公分',
-    fig:{shapes:[], dims:[], rule:'layer', shade:'gray', roundSlant:true}, mine:{peri:'',area:'',red:'',blue:''},
-    solution:{idea:'',calc:'',tips:'',strokes:[],inkH:420}, updated:Date.now()};
-}
-let Q = blank(), tpl = null, tplVals = {}, edited = false, sel = null, history = [], step = 1;
-let dimMode = false, dimFirst = null, view = null, drag = null, dirty = false;
-
-/* ---------- 答案 ---------- */
-const isPath = fig => { const a = Geo.analyze(fig); return !a.boundary.length && (a.hasRed || a.hasBlue); };
-function targets(q) {
-  const a = Geo.analyze(q.fig), u = q.unit, out = [];
-  if (isPath(q.fig)) {
-    if (a.hasRed) out.push({k:'red', name:'紅色路線長', unit:u, v:a.red});
-    if (a.hasBlue) out.push({k:'blue', name:'藍色路線長', unit:u, v:a.blue});
-  } else {
-    if (q.mode !== 'area') out.push({k:'peri', name:'周長', unit:u, v:a.perimeter});
-    if (q.mode !== 'peri') out.push({k:'area', name:'面積', unit:'平方'+u, v:a.area});
-  }
-  return out;
-}
-const matches = (s, v) => { const t = String(s).replace(/[^\d.\-]/g,''); return t !== '' && Math.abs(+t - v.value) < (v.odd ? 0.05 : 0.0051); };
-const valText = v => (v.odd ? '約 ' : '') + num(v.value);
-function status(q) {
-  const t = targets(q);
-  if (t.some(x => !q.mine[x.k])) return 'none';
-  return t.every(x => matches(q.mine[x.k], x.v)) ? 'ok' : 'diff';
-}
-function autoQuestion(q) {
-  if (!q.fig.shapes.length) return '';
-  if (isPath(q.fig)) return '紅色路線和藍色路線各長多少' + q.unit + '？哪一條比較長？（圓周率用 3.14）';
-  const area = {hatch:'斜線部分', none:'圖形'}[q.fig.shade] || (q.fig.shade === 'gray' ? '灰色部分' : '塗色部分');
-  const what = {peri:`的周長是多少${q.unit}？`, area:`的面積是多少平方${q.unit}？`, both:`的周長是多少${q.unit}？面積是多少平方${q.unit}？`}[q.mode];
-  return `求圖中${area}${what}（圓周率用 3.14）`;
-}
-function syncQuestion() { if (!Q.customQ) Q.question = autoQuestion(Q); }
-
-/* ---------- 草稿 ---------- */
-let draftTimer = null;
-function touch() {
-  dirty = true;
-  clearTimeout(draftTimer);
-  draftTimer = setTimeout(saveDraft, 600);
-  $('#draftState').textContent = '編輯中…';
-}
-function saveDraft() {
-  if (store(DKEY, {Q, tpl: tpl && tpl.id, tplVals, edited, dirty})) $('#draftState').textContent = dirty ? '草稿已暫存（還沒存入題庫）' : '';
-}
-function toast(m) {
-  const t = $('#toast'); t.textContent = m; t.hidden = false;
-  clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 3200);
-}
-
-/* ---------- 斜邊取整數：調整數值讓斜邊剛好是整數，並自動標上長度 ---------- */
-const isInt = v => Math.abs(v - Math.round(v)) < 1e-6;
-function slantInfo(s, v) {   // 局部座標中的各條邊（只看斜邊相關）：{p,q} 兩端點
-  if (s.type === 'tri_right') return {keys:['w','h'], edges:[[[v.w,0],[0,v.h]]]};
-  if (s.type === 'trap') return {keys:['a','h'], edges:[[[0,0],[v.off,v.h]], [[s.b,0],[v.off+v.a,v.h]]]};
-  if (s.type === 'para') return {keys:['off','h'], edges:[[[0,0],[v.off,v.h]]]};
-  return null;
-}
-const slantOK = (info, v) => info.edges.every(([p,q]) => { const dx = q[0]-p[0], dy = q[1]-p[1];
-  if (!isInt(dx) || !isInt(dy)) return false; const r = Math.round(Math.hypot(dx, dy)); return r*r === Math.round(dx*dx + dy*dy); });
-function fixSlants() {
-  const done = [], fail = [];
-  const work = Q.fig.shapes.map(s => { const info = slantInfo(s, s); return info && !slantOK(info, s) && info.edges.some(([p,q]) => Math.abs(q[0]-p[0]) > 1e-9 && Math.abs(q[1]-p[1]) > 1e-9) ? {s, info} : null; }).filter(Boolean);
-  if (!work.length) return toast(Q.fig.shapes.some(s => s.type === 'tri_iso') ? '等腰直角三角形的斜邊是「邊長×1.414…」，不可能是整數。請改用「直角三角形」。' : '目前沒有需要調整的斜邊。');
-  snapshot();
-  for (const {s, info} of work) {
-    const [k0, k1] = info.keys; let best = null;
-    for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) {
-      const v = Object.assign({}, s, {[k0]: Math.round(s[k0]) + i, [k1]: Math.round(s[k1]) + j});
-      if (v[k1] < 1 || (k0 !== 'off' && v[k0] < 1)) continue;
-      const inf = slantInfo(s, v); if (!slantOK(inf, v)) continue;
-      const grow = k0 === 'a' ? Math.max(0, v.a - s.a) : 0;           // 上底盡量不要變長，避免伸出別的圖形外
-      const cost = (v[k0]-s[k0])**2 + (v[k1]-s[k1])**2 + grow*grow*2;
-      if (!best || cost < best.cost) best = {cost, v};
-    }
-    if (!best) { fail.push(NAMES[s.type]); continue; }
-    const old = info.edges.map(([p,q]) => [Geo.xf(s,p), Geo.xf(s,q)]);
-    const near = (a,b) => Geo.dist(a,b) < 1e-6;
-    Q.fig.dims = Q.fig.dims.filter(d => !old.some(([A,B]) => (near(d.a,A) && near(d.b,B)) || (near(d.a,B) && near(d.b,A))));
-    s[k0] = best.v[k0]; s[k1] = best.v[k1];
-    const P = Geo.poly(s), cen = [P.reduce((n,p) => n+p[0],0)/P.length, P.reduce((n,p) => n+p[1],0)/P.length];
-    const [p,q] = slantInfo(s, s).edges[0], A = Geo.xf(s,p), B = Geo.xf(s,q), dx = B[0]-A[0], dy = B[1]-A[1];
-    const left = [-dy, dx], m = [(A[0]+B[0])/2 - cen[0], (A[1]+B[1])/2 - cen[1]];
-    Q.fig.dims.push({id:'d'+newId(), a:A, b:B, off: (left[0]*m[0] + left[1]*m[1]) >= 0 ? 1 : -1, text:''});
-    done.push(`${NAMES[s.type]}斜邊＝${num(Math.hypot(dx, dy))} ${Q.unit}`);
-  }
-  edited = true; syncQuestion(); touch(); renderAll();
-  toast(done.length ? `已調整並標上尺寸：${done.join('、')}。不滿意可按「復原」。` : '找不到整數斜邊的組合，請先把上、下底或高改成整數。');
-  if (fail.length && done.length) setTimeout(() => toast(`${fail.join('、')}找不到整數斜邊，請先把邊長改成整數。`), 3300);
-}
-/* 把周界上沒有標長度的斜邊，自動補上尺寸線（顯示的是四捨五入後的整數） */
-function labelSlants() {   // 補標：周界上「看不出來、也算不出來」的直線邊（已標示或能由已標示數字加減得到的不重複標）
-  const b = Draw.bounds(Q.fig), cen = [(b[0]+b[2])/2, (b[1]+b[3])/2], near = (a,c) => Geo.dist(a,c) < 1e-6, K = [];
-  const add = v => { v = Geo.R(v); if (v > 0) K.push(v); };
-  for (const s of Q.fig.shapes) if (s.lab && s.lab !== 'none') { ['r','r2','w','h','s','leg','a','b','L','len'].forEach(k => s[k] > 0 && add(s[k])); if (s.lab === 'd' && s.r) add(2*s.r); }
-  for (const d of Q.fig.dims) if (!d.hide) { const t = /^\d+(\.\d+)?$/.test(d.text) ? +d.text : Geo.dist(d.a, d.b); add(t); }
-  const known = l => K.some(x => Math.abs(x-l) < 1e-6 || K.some(y => Math.abs(x+y-l) < 1e-6 || Math.abs(Math.abs(x-y)-l) < 1e-6));
-  let n = 0;
-  for (const {e} of Geo.analyze(Q.fig).boundary) {
-    if (e.k !== 'L') continue;
-    const dx = e.q[0]-e.p[0], dy = e.q[1]-e.p[1], l = Geo.R(Math.hypot(dx, dy));
-    if (!(l > 0) || known(l)) continue;
-    if (Q.fig.dims.some(d => (near(d.a,e.p) && near(d.b,e.q)) || (near(d.a,e.q) && near(d.b,e.p)))) continue;
-    const m = [(e.p[0]+e.q[0])/2 - cen[0], (e.p[1]+e.q[1])/2 - cen[1]];
-    Q.fig.dims.push({id:'d'+newId(), a:e.p, b:e.q, off: (-dy*m[0] + dx*m[1]) >= 0 ? 1 : -1, text:''}); K.push(l); n++;
-  }
-  if (n) { edited = true; touch(); toast(`已補標 ${n} 條邊的長度（整數，圖不按比例），學生才算得出周長。`); }
-}
-function snapshot() { history.push(JSON.stringify({fig:Q.fig, edited})); if (history.length > 60) history.shift(); }
-
-/* ========== 步驟 1：製圖 ========== */
-function buildLibrary() {
-  const groups = {};
-  Templates.list.forEach(t => (groups[t.g] = groups[t.g] || []).push(t));
-  $('#tplList').innerHTML = Object.entries(groups).map(([g, list], i) => `<details ${i===0?'open':''}><summary>${esc(g)}（${list.length}）</summary><div class="tplgrid">` +
-    list.map(t => {
-      const v = {}; t.p.forEach(p => v[p[0]] = p[2]);
-      const fig = t.make(v); fig.shade = 'gray'; fig.dims = [];
-      fig.shapes.forEach(s => { s.lab = 'none'; s.ang = false; });
-      return `<button data-tpl="${t.id}">${Draw.render(fig,{w:110,h:70,pad:5}).svg}<span>${esc(t.name)}</span></button>`;
-    }).join('') + '</div></details>').join('');
-}
-function applyTemplate(t, vals) {
-  const fig = t.make(vals);
-  fig.shade = Q.fig.shade; fig.roundSlant = Q.fig.roundSlant; fig.dimStyle = Q.fig.dimStyle;
-  Q.fig = fig; edited = false; sel = null; dimFirst = null;
-  Q.mine = {peri:'',area:'',red:'',blue:''};
-}
-/* 已存入題庫的題目，換新圖形時視為下一題，避免蓋掉前一位同學的題目 */
-function startFreshIfSaved() {
-  if (dirty || !bank().some(x => x.id === Q.id)) return;
-  const unit = Q.unit; Q = blank(Q.mode); Q.unit = unit; history = []; sel = null; edited = false;
-  toast('前一題已在題庫，現在開始新的一題。');
-}
-function chooseTemplate(id) {
-  const t = Templates.list.find(t => t.id === id);
-  if (edited && Q.fig.shapes.length && !confirm('換模組會取代目前的圖形，確定嗎？（可按「復原」找回）')) return;
-  startFreshIfSaved();
-  snapshot(); tpl = t; tplVals = {};
-  t.p.forEach(p => tplVals[p[0]] = p[2]);
-  applyTemplate(t, tplVals);
-  if (isPath(Q.fig) && Q.mode !== 'peri') { Q.mode = 'peri'; toast('路線比較題屬於周長題，已切換到周長模式。'); }
-  syncQuestion(); touch(); renderAll();
-}
-function renderParams() {
-  const bar = $('#paramBar');
-  if (!tpl) { bar.innerHTML = '<span class="muted">' + (Q.fig.shapes.length ? '自由組裝中：在右側修改每個圖元的數值。' : '請從左側選圖形模組，或從右側加入圖元。') + '</span>'; return; }
-  const unitless = k => k === 'a' && tpl.id === 'sector' || k === 'a' && tpl.id === 'ringsec' ? '度' : (tpl.id === 'relay' && k === 'k' ? '個' : Q.unit);
-  bar.innerHTML = `<strong>${esc(tpl.name)}</strong>` + tpl.p.map(p => `<label>${esc(p[1])}（${unitless(p[0])}）<input type="number" data-param="${p[0]}" value="${tplVals[p[0]]}" min="0" step="any" inputmode="decimal"></label>`).join('') +
-    (edited ? '<span class="muted">已手動修改過；改上方數字會重建圖形。</span>' : '');
-}
-function onParam(input) {
-  const k = input.dataset.param, v = +input.value;
-  const vals = Object.assign({}, tplVals, {[k]: v});
-  let err = '';
-  if (!(v >= 0) || (v === 0 && k !== 'off') || v > 10000) err = '請輸入 0 到 10000 之間的正數';
-  else if (tpl.id === 'sector' && k === 'a' && v > 360 || tpl.id === 'ringsec' && k === 'a' && v > 360) err = '圓心角最大是 360 度';
-  else if (tpl.check) { const c = tpl.check(vals); if (c !== true) err = c; }
-  if (err) { toast(err); input.value = tplVals[k]; return; }
-  if (edited && !confirm('重建圖形會清除手動修改，確定嗎？')) { input.value = tplVals[k]; return; }
-  snapshot(); tplVals = vals; applyTemplate(tpl, vals); syncQuestion(); touch(); renderAll();
-}
-
-const NAMES = {circle:'圓',sector:'扇形',ring:'圓環／扇形環',arc:'弧線',rect:'長方形',tri_eq:'正三角形',tri_iso:'等腰直角三角形',tri_right:'直角三角形',trap:'梯形',para:'平行四邊形',stadium:'跑道形',seg:'直線段',arrow:'割補箭頭'};
-const ADD = [['完整圓','circle',{}],['半圓 180°','sector',{sweep:180}],['1/4 圓 90°','sector',{sweep:90}],['3/4 圓 270°','sector',{sweep:270}],['任意扇形','sector',{sweep:60}],['圓環','ring',{}],['正方形','rect',{sq:true}],['長方形','rect',{}],['正三角形','tri_eq',{}],['等腰直角△','tri_iso',{}],['直角三角形','tri_right',{}],['梯形','trap',{}],['平行四邊形','para',{}],['跑道形','stadium',{}],['弧線','arc',{sweep:180}],['直線段','seg',{}],['割補箭頭','arrow',{}]];
-function addShape(i) {
-  const [, type, extra] = ADD[i];
-  const has = Q.fig.shapes.length;
-  let u = 10, cx = 0, cy = 0;
-  if (has) { const b = Draw.bounds(Q.fig); u = Math.max(1, Math.round(Math.max(b[2]-b[0], b[3]-b[1])/2)); cx = (b[0]+b[2])/2; cy = (b[1]+b[3])/2; }
-  const round = v => Math.max(1, Math.round(v));
-  const d = {x:round0(cx), y:round0(cy)};
-  const dd = {circle:{r:round(u/2),lab:'r'}, sector:{r:u,start:0,lab:'r',ang:true}, ring:{r:u,r2:round(u*.6),start:0,sweep:360,lab:'r'}, arc:{r:u,start:0,role:'line'},
-    rect:extra.sq ? {w:u,h:u,lab:'side'} : {w:round(u*1.6),h:u,lab:'side'}, tri_eq:{s:u,lab:'side'}, tri_iso:{leg:u,lab:'side'}, tri_right:{w:u,h:round(u*.75),lab:'side'},
-    trap:{a:round(u*.6),b:u,h:round(u*.6),off:round(u*.2),lab:'side'}, para:{w:u,h:round(u*.6),off:round(u*.25),lab:'side'}, stadium:{L:u,r:round(u*.4)},
-    seg:{len:u,role:'line'}, arrow:{len:u,role:'line'}}[type];
-  const o = Object.assign({}, d, dd, extra); delete o.sq;
-  snapshot();
-  const s = Templates.S(type, o);
-  Q.fig.shapes.push(s); sel = s.id; edited = true;
-  syncQuestion(); touch(); renderAll();
-}
-const round0 = v => Math.round(v*100)/100;
-
-const FIELDS = {r:'半徑',r2:'小半徑',sweep:'圓心角',start:'起始方向（度）',w:'長／底',h:'高／寬',s:'邊長',leg:'直角邊長',a:'上底',b:'下底',off:'斜出距離',L:'直線長',len:'長度',x:'位置 x',y:'位置 y',rot:'旋轉（度）'};
-function renderProps() {
-  $('#shapeList').innerHTML = Q.fig.shapes.map((s,i) => `<li><button data-sel="${s.id}" class="${s.id===sel?'on':''}">${i+1}. ${NAMES[s.type]}・${s.type==='arrow'?'示意':{fill:'塗色',cut:'挖除',line:'只畫線'}[s.role]}</button></li>`).join('');
-  const s = Q.fig.shapes.find(s => s.id === sel), box = $('#props');
-  if (!s) box.innerHTML = '';
-  else {
-    const keys = [...NEED[s.type]];
-    if (['sector','ring','arc'].includes(s.type)) keys.push('start');
-    if (['trap','para'].includes(s.type)) keys.push('off');
-    keys.push('x','y');
-    if (!['circle','sector','ring','arc'].includes(s.type)) keys.push('rot');
-    const opt = (v, list) => list.map(([k,n]) => `<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('');
-    const round = ['circle','sector','ring','arc','stadium'].includes(s.type);
-    box.innerHTML = '<div class="props">' + keys.map(k => `<label>${FIELDS[k]}<input type="number" step="any" data-prop="${k}" value="${Math.round((s[k]||0)*1000)/1000}"></label>`).join('') +
-      (s.type !== 'arrow' ? `<label class="span">作用<select data-prop="role">${opt(s.role,[['fill','加入塗色'],['cut','挖除（留白）'],['line','只畫線']])}</select></label>
-      <label class="span">線條<select data-prop="line">${opt(s.line,[['solid','實線'],['dashed','虛線（輔助線）'],['red','紅色路線'],['blue','藍色路線']])}</select></label>
-      <label class="span">尺寸標示<select data-prop="lab">${opt(s.lab, round ? [['none','不標'],['r','半徑'],['d','直徑']] : [['none','不標'],['side','邊長']])}</select></label>` : '') +
-      (['sector','ring','arc'].includes(s.type) ? `<label class="chk span"><input type="checkbox" data-prop="ang" ${s.ang?'checked':''}>標示圓心角</label>` : '') +
-      `<button data-act="rot">轉 90°</button><button data-act="flip">左右翻轉</button><button data-act="mirror">上下翻轉</button><button data-act="dup">複製</button><button data-act="up">圖層上移</button><button data-act="down">圖層下移</button><button data-act="del" class="danger span">刪除這個圖元</button></div>`;
-  }
-  $('#dimList').innerHTML = Q.fig.dims.length ? '<h2>自訂尺寸線</h2><p class="muted">文字留空＝自動顯示長度；可改成「？」。</p>' + Q.fig.dims.map((d,i) =>
-    `<div class="dimrow"><input data-dimtext="${i}" value="${esc(d.text)}" placeholder="${num(Geo.dist(d.a,d.b))} ${Q.unit}" aria-label="尺寸文字"><select data-dimoff="${i}" aria-label="位置"><option value="0" ${d.off===0?'selected':''}>線上</option><option value="1" ${d.off>0?'selected':''}>外側甲</option><option value="-1" ${d.off<0?'selected':''}>外側乙</option></select><button data-dimdel="${i}" aria-label="刪除尺寸">✕</button></div>`).join('') : '';
-}
-function setProp(k, el) {
-  const s = Q.fig.shapes.find(s => s.id === sel); if (!s) return;
-  let v = el.type === 'checkbox' ? el.checked : el.value;
-  if (el.type === 'number') {
-    v = +v;
-    if (el.value === '' || !Number.isFinite(v) || Math.abs(v) > 10000 || (NEED[s.type].includes(k) && v <= 0) || (k === 'sweep' && v > 360)) { toast('這個數值無法使用'); renderProps(); return; }
-    if ((s.type === 'ring' && ((k === 'r2' && v >= s.r) || (k === 'r' && v <= s.r2)))) { toast('小半徑要比大半徑小'); renderProps(); return; }
-  }
-  snapshot(); s[k] = v; edited = true; syncQuestion(); touch(); renderAll();
-}
-function mirrorShape(s, vertical) {
-  if (['circle','sector','ring','arc'].includes(s.type)) {
-    s.start = ((vertical ? -((s.start||0) + (s.sweep||360)) : 180 - (s.start||0) - (s.sweep||360)) % 360 + 360) % 360;
-    return;
-  }
-  const b = () => Draw.bounds({shapes:[s], dims:[]});
-  const o = b();
-  s.flip = !s.flip; s.rot = ((vertical ? 180 - s.rot : -s.rot) % 360 + 360) % 360;
-  const n = b();
-  s.x += (o[0]+o[2] - n[0]-n[2])/2; s.y += (o[1]+o[3] - n[1]-n[3])/2;
-}
-function shapeAction(a) {
-  const i = Q.fig.shapes.findIndex(s => s.id === sel); if (i < 0) return;
-  const s = Q.fig.shapes[i], arr = Q.fig.shapes;
-  snapshot();
-  if (a === 'rot') { if (['circle','sector','ring','arc'].includes(s.type)) s.start = ((s.start||0)+90)%360; else s.rot = (s.rot+90)%360; }
-  if (a === 'flip') mirrorShape(s, false);
-  if (a === 'mirror') mirrorShape(s, true);
-  if (a === 'dup') { const c = clone(s); c.id = 's'+newId(); const b = Draw.bounds({shapes:[s],dims:[]}); c.x += Math.round((b[2]-b[0])*.3*100)/100; arr.push(c); sel = c.id; }
-  if (a === 'up' && i < arr.length-1) [arr[i], arr[i+1]] = [arr[i+1], arr[i]];
-  if (a === 'down' && i > 0) [arr[i], arr[i-1]] = [arr[i-1], arr[i]];
-  if (a === 'del') { arr.splice(i,1); sel = null; }
-  edited = true; syncQuestion(); touch(); renderAll();
-}
-
-const SW = 640, SH = 440;
-function allKeyPoints(except) { const a = []; Q.fig.shapes.forEach(s => { if (s.id !== except) a.push(...Draw.keyPoints(s)); }); return a; }
-function renderStage() {
-  let picks = null;
-  if (dimMode) { picks = allKeyPoints().map(p => ({p, on:false})); if (dimFirst) picks.push({p:dimFirst, on:true}); }
-  const r = Draw.render(Q.fig, {w:SW, h:SH, pad:55, font:17, unit:Q.unit, sel:dimMode?null:sel, picks, highlight:$('#chkBoundary').checked, view: drag ? drag.view : null});
-  view = r.T;
-  $('#stage').innerHTML = r.svg;
-  let hint = dimMode ? (dimFirst ? '再點第二個點。' : '點兩個圓點，在中間加上尺寸線。') : '點選圖元可編輯；按住拖曳可移動，端點與圓心會自動吸附。';
-  if (Q.fig.shapes.length) {
-    const sizes = Q.fig.shapes.filter(s => s.type !== 'arrow').flatMap(s => NEED[s.type].filter(k => k !== 'sweep').map(k => s[k]));
-    if (sizes.length && Math.max(...sizes)/Math.min(...sizes) > 25) hint += ' 注意：長度相差超過 25 倍，小的部分印出來可能看不清楚。';
-  }
-  $('#stageHint').textContent = hint;
-}
-function stagePoint(e) {
-  const svg = $('#stage svg'), b = svg.getBoundingClientRect();
-  const px = (e.clientX-b.left)*SW/b.width, py = (e.clientY-b.top)*SH/b.height;
-  return {px, py, w:[(px-view.ox)/view.s, (view.oy-py)/view.s]};
-}
-function hitShape(w) {
-  const tol = 14/view.s, arr = Q.fig.shapes;
-  let best = null, bd = tol;
-  for (const s of arr) {
-    for (const pr of (s.type === 'arrow' ? Geo.prims(Object.assign({}, s, {type:'seg'})) : Geo.prims(s))) {
-      let d;
-      if (pr.k === 'L') {
-        const dx = pr.q[0]-pr.p[0], dy = pr.q[1]-pr.p[1], t = Math.max(0, Math.min(1, ((w[0]-pr.p[0])*dx+(w[1]-pr.p[1])*dy)/(dx*dx+dy*dy)));
-        d = Geo.dist(w, [pr.p[0]+t*dx, pr.p[1]+t*dy]);
-      } else {
-        const t = Geo.norm(Math.atan2(w[1]-pr.c[1], w[0]-pr.c[0])-pr.a0);
-        d = t <= pr.sw ? Math.abs(Geo.dist(w,pr.c)-pr.r) : Math.min(...Geo.ends(pr).map(p => Geo.dist(w,p)));
-      }
-      if (d <= bd + 1e-9) { bd = d; best = s; }
-    }
-  }
-  if (best) return best;
-  for (let i = arr.length-1; i >= 0; i--) if (Geo.contains(arr[i], w)) return arr[i];
-  return null;
-}
-function stageDown(e) {
-  if (!view || drag) return;
-  const {w} = stagePoint(e);
-  if (dimMode) {
-    let best = null, bd = 22/view.s;
-    for (const p of allKeyPoints()) { const d = Geo.dist(p,w); if (d < bd) { bd = d; best = p; } }
-    if (!best) return;
-    if (!dimFirst) dimFirst = best;
-    else if (Geo.dist(dimFirst,best) > 1e-6) {
-      snapshot(); Q.fig.dims.push({id:'d'+newId(), a:dimFirst, b:best, off:1, text:''});
-      dimFirst = null; dimMode = false; $('#btnDim').classList.remove('on'); edited = true; touch();
-    }
-    renderStage(); renderProps(); return;
-  }
-  /* 已選取的圖元優先拖曳，重疊時才好移動 */
-  const cur = Q.fig.shapes.find(s => s.id === sel);
-  let s = cur && (Geo.contains(cur,w) || Draw.keyPoints(cur).some(p => Geo.dist(p,w)*view.s < 18)) ? cur : hitShape(w);
-  sel = s ? s.id : null;
-  if (s) {
-    drag = {id:s.id, from:w, x:s.x, y:s.y, view, moved:false, pid:e.pointerId, before:JSON.stringify({fig:Q.fig, edited})};
-    try { $('#stage').setPointerCapture(e.pointerId); } catch (_) {}
-  }
-  renderStage(); renderProps();
-}
-function stageMove(e) {
-  if (!drag || e.pointerId !== drag.pid) return;
-  const {w} = stagePoint(e), s = Q.fig.shapes.find(s => s.id === drag.id);
-  if (!drag.moved && Geo.dist(w, drag.from)*view.s < 6) return;
-  drag.moved = true;
-  const b = Draw.bounds(Q.fig), grid = Math.max(b[2]-b[0], b[3]-b[1]) > 60 ? 1 : 0.5;
-  s.x = Math.round((drag.x + w[0]-drag.from[0])/grid)*grid;
-  s.y = Math.round((drag.y + w[1]-drag.from[1])/grid)*grid;
-  const others = allKeyPoints(s.id);
-  let best = null, bd = 12/view.s;
-  for (const a of Draw.keyPoints(s)) for (const t of others) { const d = Geo.dist(a,t); if (d < bd) { bd = d; best = [t[0]-a[0], t[1]-a[1]]; } }
-  if (best) { s.x += best[0]; s.y += best[1]; }
-  renderStage();
-}
-function stageUp(e) {
-  if (!drag || e.pointerId !== drag.pid) return;
-  const moved = drag.moved, before = drag.before; drag = null;
-  if (moved) { history.push(before); edited = true; syncQuestion(); touch(); }
-  renderAll();
-}
-
-/* ========== 步驟 2、3 ========== */
-const MODE_HINT = {peri:'看外圍：弧長和直線段，繞塗色部分一圈。', area:'看裡面：塗色面積怎麼加、扣、割補。', both:'同一張圖問兩件事：周長看邊線，面積看範圍。'};
-function renderMode() {
-  $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === Q.mode));
-  $('#modeHint').textContent = MODE_HINT[Q.mode];
-}
-function figSVG(q, extra) { return Draw.render(q.fig, Object.assign({unit:q.unit}, extra)).svg; }
-function renderStep2() {
-  $('#preview2').innerHTML = figSVG(Q, {w:480,h:340,font:16, highlight:Q.mode==='peri' && !isPath(Q.fig)});
-  $('#modeExplain').textContent = isPath(Q.fig) ? '比較紅、藍兩條路線的長度。' : MODE_HINT[Q.mode] + (Q.mode==='peri' ? '（橘色粗線是要算的周界，列印時不會出現）' : '');
-  $('#inTitle').value = Q.title; $('#inAuthor').value = Q.author; $('#inSeat').value = Q.seat; $('#inQuestion').value = Q.question;
-  $('#answerFields').innerHTML = targets(Q).map(t => `<label>${t.name}（${t.unit}）<input data-ans="${t.k}" value="${esc(Q.mine[t.k])}" inputmode="decimal"></label>`).join('');
-  $('#checkResult').innerHTML = '';
-}
-function checkAnswers() {
-  const t = targets(Q);
-  if (t.some(x => !String(Q.mine[x.k]).trim())) { $('#checkResult').innerHTML = '<div class="result no">每一格都先填上自己的答案，再驗算。</div>'; return; }
-  $('#checkResult').innerHTML = t.map(x => matches(Q.mine[x.k], x.v)
-    ? `<div class="result">✓ ${x.name}和系統驗算相同。</div>`
-    : `<div class="result no">△ ${x.name}不一樣。系統依圖形算出 <b>${valText(x.v)} ${x.unit}</b>。請檢查你的算式，也看看圖有沒有畫成你想的樣子。</div>`).join('') +
-    (t.some(x => x.v.odd) ? '<div class="result no">提醒：這張圖有斜邊或不規則弧，系統只能算出近似值，同學可能算不出來。請回「畫圖形」按「斜邊取整數」，或換圖形。</div>' : '');
-}
-
-const CHIPS = {
-  chipIdea:{peri:['塗色部分的周長＝','先沿著邊界走一圈，數有幾段弧、幾條直線','大弧長＋小弧長＋直線段','圖裡面的虛線不算周長','翻轉弧：把弧翻過去，長度不變'],
-    area:['塗色部分的面積＝','大面積－空白面積','分成幾塊分別算，再加起來','割補：把一塊移到空白處，拼成簡單圖形','重疊部分＝兩個扇形－正方形']},
-  chipTips:['先確認同學分得清楚周長和面積','檢查周長有沒有漏掉直線段','直徑和半徑不要弄混','圓心角是圓的幾分之幾','圓周率用 3.14','單位：周長用公分（公尺），面積用平方公分（平方公尺）','最後要寫答句']
-};
-function renderChips() {
-  const idea = Q.mode === 'both' ? [...CHIPS.chipIdea.peri.slice(0,3), ...CHIPS.chipIdea.area.slice(0,4)] : CHIPS.chipIdea[Q.mode];
-  $('#chipIdea').innerHTML = idea.map(c => `<button type="button">${c}</button>`).join('');
-  $('#chipTips').innerHTML = CHIPS.chipTips.map(c => `<button type="button">${c}</button>`).join('');
-}
-const BLOCKS = [
-  ['circ','圓周長（直徑×3.14）',['直徑'],v=>`${v[0]}×3.14`],
-  ['arc','扇形弧長',['半徑','圓心角'],v=>`${v[0]}×2×3.14×${v[1]}/360`],
-  ['half','半圓弧長',['直徑'],v=>`${v[0]}×3.14×1/2`],
-  ['carea','圓面積',['半徑'],v=>`${v[0]}×${v[0]}×3.14`],
-  ['sarea','扇形面積',['半徑','圓心角'],v=>`${v[0]}×${v[0]}×3.14×${v[1]}/360`],
-  ['rect','長方形／正方形面積',['長','寬'],v=>`${v[0]}×${v[1]}`],
-  ['tri','三角形面積',['底','高'],v=>`${v[0]}×${v[1]}÷2`],
-  ['trap','梯形面積',['上底','下底','高'],v=>`（${v[0]}＋${v[1]}）×${v[2]}÷2`],
-  ['add','相加',['第一個數','第二個數'],v=>`${v[0]}＋${v[1]}`],
-  ['sub','相減',['大的數','小的數'],v=>`${v[0]}－${v[1]}`],
-  ['mul','乘上幾份',['一份','份數'],v=>`${v[0]}×${v[1]}`],
-];
-function renderBlockFields() {
-  const b = BLOCKS.find(b => b[0] === $('#selBlock').value);
-  $('#blockFields').innerHTML = b[2].map((n,i) => `<label>${n}<input inputmode="decimal" data-bf="${i}"></label>`).join('') + '<label>我算出的結果<input inputmode="decimal" data-bf="res"></label>';
-}
-function insertText(el, t, newline) {
-  let a = el.selectionStart ?? el.value.length, z = el.selectionEnd ?? a;
-  if (newline) { a = z = el.value.length; if (el.value && !el.value.endsWith('\n')) t = '\n' + t; }
-  const nv = el.value.slice(0,a) + t + el.value.slice(z);
-  if (nv.length > el.maxLength) { toast('字數已達上限'); return; }
-  el.value = nv; el.setSelectionRange(a+t.length, a+t.length);
-  el.dispatchEvent(new Event('input', {bubbles:true}));
-}
-/* 安全的四則運算（不使用 eval） */
-function calc(src) {
-  const s = src.replace(/\s/g,''); if (!s || !/^[\d.+\-*/()]+$/.test(s)) return null;
-  let i = 0;
-  const expr = () => { let v = term(); while (s[i]==='+'||s[i]==='-') { const o = s[i++], r = term(); v = o==='+' ? v+r : v-r; } return v; };
-  const term = () => { let v = fac(); while (s[i]==='*'||s[i]==='/') { const o = s[i++], r = fac(); v = o==='*' ? v*r : v/r; } return v; };
-  const fac = () => {
-    if (s[i]==='-') { i++; return -fac(); }
-    if (s[i]==='(') { i++; const v = expr(); if (s[i++] !== ')') throw 0; return v; }
-    const m = /^\d+(\.\d+)?/.exec(s.slice(i)); if (!m) throw 0; i += m[0].length; return +m[0];
-  };
-  try { const v = expr(); return i === s.length && Number.isFinite(v) ? v : null; } catch (e) { return null; }
-}
-const normalize = t => t.replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[×✕xX＊]/g,'*').replace(/[÷／]/g,'/').replace(/＋/g,'+').replace(/[－−–]/g,'-').replace(/＝/g,'=').replace(/（/g,'(').replace(/）/g,')');
-function checkCalc() {
-  let good = 0; const bad = [];
-  $('#inCalc').value.split('\n').forEach((line, n) => {
-    normalize(line).split(/[，,；;。]/).forEach(part => {
-      const p = part.split(/[：:]/).pop().replace(/(平方)?(公分|公尺)/g,'');
-      const sides = p.split('=').map(calc);
-      for (let i = 1; i < sides.length; i++) if (sides[i-1] != null && sides[i] != null) {
-        if (Math.abs(sides[i-1]-sides[i]) < 1e-6*Math.max(1,Math.abs(sides[i]))) good++; else bad.push(n+1);
-      }
-    });
-  });
-  $('#calcCheck').innerHTML = bad.length ? `<span class="bad">△ 第 ${[...new Set(bad)].join('、')} 行的等號兩邊不相等，請再算一次。</span>` : (good ? `<span class="ok">✓ 檢查了 ${good} 個等號，計算正確。（只檢查計算，不判斷列式對不對）</span>` : '');
-}
-
-/* ---------- 手寫 ---------- */
-const INKW = 800; let penKind = 'pen', stroke = null, erasing = null;
-const ink = () => $('#ink');
-function drawInk() {
-  const c = ink(), H = Q.solution.inkH, w = c.clientWidth || INKW, k = w/INKW, dpr = window.devicePixelRatio || 1;
-  c.style.height = H*k + 'px'; c.width = Math.round(w*dpr); c.height = Math.round(H*k*dpr);
-  const g = c.getContext('2d'); g.scale(k*dpr, k*dpr);
-  g.strokeStyle = '#e7e3d8'; g.lineWidth = 1;
-  for (let y = 60; y < H; y += 60) { g.beginPath(); g.moveTo(0,y); g.lineTo(INKW,y); g.stroke(); }
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  for (const s of Q.solution.strokes) paintStroke(g, s);
-}
-function paintStroke(g, s) {
-  g.strokeStyle = s.c === 'red' ? '#a8503f' : '#2f302b'; g.lineWidth = 2.6;
-  g.beginPath(); g.moveTo(...s.p[0]);
-  if (s.p.length === 1) g.lineTo(s.p[0][0]+.1, s.p[0][1]);
-  for (const p of s.p.slice(1)) g.lineTo(...p);
-  g.stroke();
-}
-function inkSVG(strokes) {
-  if (!strokes.length) return '';
-  const all = strokes.flatMap(s => s.p), xs = all.map(p=>p[0]), ys = all.map(p=>p[1]);
-  const x0 = Math.min(...xs)-8, y0 = Math.min(...ys)-8, w = Math.max(...xs)-x0+8, h = Math.max(...ys)-y0+8;
-  return `<svg viewBox="${x0} ${y0} ${Math.max(w,560)} ${Math.max(h,80)}" preserveAspectRatio="xMinYMin meet">` + strokes.map(s =>
-    `<path fill="none" stroke="${s.c==='red'?'#a8503f':'#222'}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M${s.p.map(p=>p.join(' ')).join('L')}${s.p.length===1?'h.1':''}"/>`).join('') + '</svg>';
-}
-function inkPos(e) { const b = ink().getBoundingClientRect(), k = INKW/b.width; return [Math.round((e.clientX-b.left)*k*10)/10, Math.round((e.clientY-b.top)*k*10)/10]; }
-function eraseAt(p) {
-  const n = Q.solution.strokes.length;
-  Q.solution.strokes = Q.solution.strokes.filter(s => !s.p.some(q => Geo.dist(p,q) < 14));
-  if (n !== Q.solution.strokes.length) { drawInk(); touch(); refreshInkRef(); }
-}
-function bindInk() {
-  const c = ink();
-  c.addEventListener('pointerdown', e => {
-    if ($('#chkPenOnly').checked && e.pointerType === 'touch') return;
-    if (stroke || erasing != null) return;
-    e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {}
-    if (penKind === 'erase') { erasing = e.pointerId; eraseAt(inkPos(e)); }
-    else if (Q.solution.strokes.length < 1500) stroke = {id:e.pointerId, c:penKind, p:[inkPos(e)]};
-    else toast('筆畫已達上限，請清掉一些。');
-  });
-  c.addEventListener('pointermove', e => {
-    if (erasing === e.pointerId) { eraseAt(inkPos(e)); return; }
-    if (!stroke || stroke.id !== e.pointerId) return;
-    const p = inkPos(e), last = stroke.p[stroke.p.length-1];
-    if (Geo.dist(p,last) < 1.8 || stroke.p.length >= 2000) return;
-    stroke.p.push(p);
-    const g = c.getContext('2d'); paintStroke(g, {c:stroke.c, p:[last,p]});
-  });
-  const end = e => {
-    if (erasing === e.pointerId) erasing = null;
-    if (stroke && stroke.id === e.pointerId) { Q.solution.strokes.push({c:stroke.c, p:stroke.p}); stroke = null; touch(); refreshInkRef(); }
-  };
-  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
-}
-function refreshInkRef() { const r = $('#inkRef'); if (!r.hidden) r.innerHTML = inkSVG(Q.solution.strokes) || '<p class="muted">計算紙上還沒有字。</p>'; }
-function renderStep3() {
-  $('#preview3').innerHTML = figSVG(Q, {w:480,h:300,font:16});
-  $('#question3').textContent = Q.question;
-  $('#inIdea').value = Q.solution.idea; $('#inCalc').value = Q.solution.calc; $('#inTips').value = Q.solution.tips;
-  $('#saveResult').innerHTML = '';
-  renderChips(); checkCalc(); drawInk(); refreshInkRef();
-}
-
-function saveQuestion() {
-  if (!Q.fig.shapes.length) { toast('還沒有圖形。'); return go(1); }
-  const t = targets(Q);
-  if (!t.length || t.some(x => !(x.v.value > 0))) { toast('目前模式算不出大於 0 的答案，請檢查塗色或模式。'); return go(1); }
-  if (!Q.title.trim() || !Q.author.trim()) { toast('請填題目名稱和出題者姓名。'); return go(2); }
-  if (!Q.question.trim()) { toast('請填題目文字。'); return go(2); }
-  if (!Q.solution.calc.trim() && !Q.solution.strokes.length) { toast('請先寫詳解（手寫或文字都可以）。'); return; }
-  const st = status(Q);
-  if (st !== 'ok' && !confirm(st === 'none' ? '你還沒有填「我的答案」。仍要存入嗎？老師會看到「未填答案」。' : '你的答案和系統驗算不同。仍要存入嗎？老師會看到「答案待確認」。')) return go(2);
-  Q.updated = Date.now();
-  const list = bank();
-  let i = list.findIndex(x => x.id === Q.id);
-  /* 出題者或題名改了，就另存新題，不覆蓋原題 */
-  if (i >= 0 && (list[i].author !== Q.author || list[i].title !== Q.title)) { Q.id = newId(); i = -1; }
-  if (i >= 0) list[i] = clone(Q); else list.unshift(clone(Q));
-  const ok = store(KEY, list);
-  if (ok) { dirty = false; saveDraft(); }
-  $('#saveResult').innerHTML = `<div class="result ${ok?'':'no'}">${ok ? '✓ 已存入這台裝置的題庫。' : '儲存失敗，請匯出檔案保存。'} ${CLOUD_ON ? '<br>下一步：按「繳交給老師」，老師才收得到。<br><button id="btnSendThis" class="primary">繳交給老師</button> ' : ' 如果老師用別台裝置，請匯出交給老師。<br>'}<button id="btnExportThis">匯出這題</button></div>`;
-  if (CLOUD_ON && $('#btnSendThis')) $('#btnSendThis').onclick = () => sendQuestion(Q);
-  $('#btnExportThis').onclick = () => download([Q], `${Q.seat}_${Q.author}_${Q.title}`);
-}
-
-/* ========== 題庫 ========== */
-function download(items, name) {
-  const blob = new Blob([JSON.stringify({app:'compound-figure-workshop', version:1, items})], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name.replace(/[\\/:*?"<>|\s]/g,'_').slice(0,60) + '.json';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-}
-async function importFiles(files) {
-  let added = 0, updated = 0, skipped = 0, failed = [];
-  const incoming = [];
-  for (const f of files) {
-    try {
-      if (f.size > 8e6) throw 0;
-      const j = JSON.parse(await f.text());
-      const items = (Array.isArray(j) ? j : j.items).map(cleanItem).filter(Boolean);
-      if (!items.length) throw 0;
-      incoming.push(...items);
-    } catch (e) { failed.push(f.name); }
-  }
-  const list = bank();
-  for (const q of incoming) {
-    const i = list.findIndex(x => x.id === q.id);
-    if (i < 0) { list.unshift(q); added++; }
-    else if (q.updated > list[i].updated) { list[i] = q; updated++; }
-    else skipped++;
-  }
-  const ok = store(KEY, list);
-  $('#importResult').textContent = `${ok?'匯入完成':'已讀入但無法儲存'}：新增 ${added} 題、更新 ${updated} 題、略過 ${skipped} 題。` + (failed.length ? ` 讀不了的檔案：${failed.join('、')}` : '');
-  renderBank();
-}
-const MODE_NAME = {peri:'周長', area:'面積', both:'周長＋面積'};
-function renderBank() {
-  const key = $('#bankSearch').value.trim();
-  const list = bank().filter(q => !key || (q.title+q.author+q.seat).includes(key));
-  $('#bankList').innerHTML = list.map(q => `<article class="card item">${figSVG(q,{w:320,h:220,font:13})}<h3>${esc(q.title)}</h3>
-    <div><span class="tag">${MODE_NAME[q.mode]}</span><span class="tag">${esc(q.seat)} ${esc(q.author)}</span></div>${sentTag(q)}
-    <p class="muted">${esc(q.question)}</p>
-    <div class="toolbar">${sendBtn(q)}<button data-edit="${q.id}">修改</button><button data-exp="${q.id}">匯出這題</button><button data-remove="${q.id}" class="danger">刪除</button></div></article>`).join('') ||
-    '<p class="muted">題庫目前沒有題目。到「出題工坊」出第一題，或匯入題目檔。</p>';
-}
-function editQuestion(id) {
-  const q = bank().find(q => q.id === id); if (!q) return;
-  if (dirty && Q.id !== id && !confirm('目前有還沒存入題庫的草稿，開啟這題會取代草稿。確定嗎？')) return;
-  Q = clone(q); tpl = null; edited = true; sel = null; history = []; dirty = false;
-  saveDraft(); nav('make'); go(1);
-}
-
-/* ========== 老師後台與列印 ========== */
-let picked = null, unlocked = false;
-function renderTeacher() {
-  const pass = load(PKEY), locked = CLOUD_ON ? !Cloud.user : (!!pass && !unlocked);
-  $('#gate').hidden = !locked; $('#backstage').hidden = locked;
-  document.body.classList.toggle('locked', locked);
-  if (locked) { $('#sheets').innerHTML = ''; return; }
-  const all = tBank(), saved = load(OKEY) || {}, fk = ($('#fKey').value || '').trim(), fs = $('#fState').value;
-  const list = all.filter(q => (!fk || (q.title+q.author+q.seat).includes(fk)) && (!fs || (q.state || 'new') === fs));
-  if (!all.some(q => q.id === picked)) picked = all.some(q => q.id === saved.picked) ? saved.picked : null;
-  $('#pickList').innerHTML = list.map(q => {
-    const st = status(q);
-    return `<label class="pick ${q.id===picked?'on':''}"><input type="radio" name="pick" value="${q.id}" ${q.id===picked?'checked':''}>${figSVG(Object.assign({}, q, {fig:Object.assign({}, q.fig, {dims:[], shapes:q.fig.shapes.map(s => Object.assign({}, s, {lab:'none', ang:false}))})}),{w:120,h:84,pad:6})}
-    <span><b>${esc(q.title)}</b><br>${esc(q.seat)} ${esc(q.author)}・${MODE_NAME[q.mode]}<br>${stateTag(q)}${st==='ok'?'<span class="tag">答案相符</span>':st==='diff'?'<span class="tag warn">答案待確認</span>':'<span class="tag warn">未填答案</span>'}${targets(q).some(t=>t.v.odd)?'<span class="tag warn">近似值</span>':''}</span></label>`;
-  }).join('') || '<p class="muted">' + (CLOUD_ON ? '雲端還沒有收到題目（或目前的篩選沒有符合）。' : '題庫沒有題目。請先到「題庫」匯入學生的題目檔。') + '</p>';
-  renderSheets();
-}
-const printOpts = () => ({ver:$('#pVersion').value, per:+$('#pPer').value, cls:Math.max(1, Math.min(60, Math.round(+$('#pClass').value)||28)), pages:Math.max(1, Math.min(20, Math.round(+$('#pPages').value)||1))});
-function solHTML(q, full) {
-  const s = q.solution;
-  const ans = targets(q).map(t => `${t.name}：${valText(t.v)} ${t.unit}${q.mine[t.k] && !matches(q.mine[t.k], t.v) ? `（出題者寫 ${esc(q.mine[t.k])}，待確認）` : ''}`).join('\n');
-  const sec = (h, t) => t.trim() ? `<b>${h}</b>${esc(t.trim())}\n` : '';
-  const handwriting = s.strokes.length && (full || !s.calc.trim()) ? `<b>手寫詳解</b>${inkSVG(s.strokes)}` : '';
-  return `<b>系統驗算</b>${ans}\n` + sec('解題思路', s.idea) + sec('計算算式（π＝3.14）', s.calc) + handwriting + sec('講解與批改重點', s.tips);
-}
-function cellHTML(q, o) {
-  const teacher = o.ver === 'teacher';
-  const size = o.per === 1 ? {w:560,h:330,font:15} : teacher ? {w:240,h:o.per===8?220:310,font:15} : {w:360,h:o.per===8?195:290,font:14};
-  const fig = `<div class="cfig">${figSVG(q, Object.assign({print:true, pad:size.font*2.4}, size))}</div>`;
-  const who = `出題：${esc(q.seat)}${q.seat?'號 ':''}${esc(q.author)}`;
-  const head = teacher ? `<div class="chead"><span class="who"><b>【講解版】${esc(q.title)}</b></span><span>${who}</span></div>`
-    : `<div class="chead"><span>座號<i style="width:9mm"></i> 姓名<i style="width:21mm"></i></span><span class="who">${who}</span></div>`;
-  const question = `<div class="cq">${esc(q.question)}</div>`;
-  if (!teacher) return `<div class="cell">${head}${question}${fig}<div class="cans">答：<i></i></div></div>`;
-  if (o.per === 1) return `<div class="cell teacher">${head}${question}${fig}<div class="sol">${solHTML(q,true)}</div></div>`;
-  return `<div class="cell teacher">${head}<div class="cbody"><div class="cleft">${question}${fig}</div><div class="sol">${solHTML(q,false)}</div></div></div>`;
-}
-/* 文字太多時逐步縮小字級 */
-function fitCells() {
-  let overflow = false;
-  const first = $('#sheets .sheet'); if (!first) return;
-  [...first.children].slice(0,1).forEach(cell => {
-    const qEl = cell.querySelector('.cq'), sol = cell.querySelector('.sol'), fig = cell.querySelector('.cfig');
-    const base = cell.closest('.p1') ? 12 : sol ? 8.5 : 9.5;
-    let size = base;
-    const minFig = cell.closest('.p1') ? 200 : 100;
-    const tooBig = () => fig.clientHeight < minFig || cell.scrollHeight > cell.clientHeight + 1;
-    while (size > 7 && tooBig()) { size -= .5; qEl.style.fontSize = size+'pt'; }
-    if (tooBig()) overflow = true;
-    if (sol) {
-      let f = cell.closest('.p1') ? 11.5 : 8;
-      while (f > 6 && sol.scrollHeight > sol.clientHeight + 1) { f -= .25; sol.style.fontSize = f+'pt'; }
-      if (sol.scrollHeight > sol.clientHeight + 1) overflow = true;
-    }
-    $$('#sheets .cell').forEach(c => {
-      c.querySelector('.cq').style.fontSize = qEl.style.fontSize;
-      if (sol) c.querySelector('.sol').style.fontSize = sol.style.fontSize;
-    });
-  });
-  $('#pWarn').textContent = overflow ? '內容太多，有部分放不下、會被裁掉。請改用「6 格」或「整頁講解單」，或請出題者精簡文字。' : '';
-}
-function scalePreview() {
-  const wrap = $('#previewWrap'), s = $('#sheets');
-  if (!wrap.clientWidth) return;
-  const k = Math.min(1, wrap.clientWidth / s.offsetWidth);
-  s.style.transform = `scale(${k})`;
-  wrap.style.height = s.offsetHeight*k + 'px';
-}
-function renderSheets() {
-  renderCtl();
-  if ($('#pVersion').value === 'student' && $('#pPer').value === '1') $('#pPer').value = '8';
-  $('#pPer').querySelector('[value="1"]').disabled = $('#pVersion').value === 'student';
-  const o = printOpts(), q = tBank().find(q => q.id === picked);
-  $('#btnPrint').disabled = $('#btnPresent').disabled = !q;
-  $('#pWarn').textContent = '';
-  if (!q) { $('#sheets').innerHTML = ''; $('#pSummary').textContent = '請先在上面挑 1 題。'; $('#previewWrap').style.height = 'auto'; return; }
-  const total = o.per*o.pages;
-  const need = Math.ceil(o.cls/o.per);
-  $('#pSummary').textContent = o.per === 1 ? `整頁講解單，共 ${o.pages} 張。` :
-    `《${q.title}》每張 ${o.per} 格 × ${o.pages} 張＝${total} 格。` + (o.ver === 'student' ? (total >= o.cls ? `全班 ${o.cls} 人，多出 ${total-o.cls} 格。` : `還差 ${o.cls-total} 格，需要印 ${need} 張。`) : '');
-  const sheet = `<div class="sheet p${o.per}">${cellHTML(q,o).repeat(o.per)}</div>`;
-  /* 每次重新繪製，避免重複的 SVG 圖樣 id */
-  let html = '';
-  for (let i = 0; i < o.pages; i++) html += sheet.replace(/\bg(\d+)h\b/g, `g$1h_${i}`);
-  $('#sheets').innerHTML = html;
-  $$('#sheets .cell').forEach((cell, i) => {
-    cell.querySelectorAll('pattern').forEach(p => {
-      const old = p.id, id = old + 'c' + i; p.id = id;
-      cell.querySelectorAll(`[fill="url(#${old})"]`).forEach(e => e.setAttribute('fill', `url(#${id})`));
-    });
-  });
-  fitCells(); scalePreview();
-}
-function teacherChanged(autoPages) {
-  const o = printOpts();
-  if (autoPages) $('#pPages').value = $('#pVersion').value === 'teacher' ? 1 : Math.min(20, Math.ceil(o.cls/(o.per===1?8:o.per)));
-  store(OKEY, Object.assign(printOpts(), {picked}));
-  renderSheets();
-}
-
-/* ---------- 上台講解 ---------- */
-function present() {
-  const q = tBank().find(q => q.id === picked); if (!q) return;
-  const box = $('#present'), shown = new Set(); let hi = false, drawing = false, marks = [], cur = null;
-  box.hidden = false;
-  box.innerHTML = `<div class="pbar"><strong>${esc(q.title)}</strong><span class="muted">出題者：${esc(q.seat)} ${esc(q.author)}</span><span class="grow"></span>
-    <button data-show="idea">解題思路</button><button data-show="calc">計算算式</button><button data-show="ans">答案</button><button data-show="tips">批改重點</button>
-    <button data-p="hi">描出周界</button><button data-p="draw">白板筆</button><button data-p="clear">擦掉筆跡</button><button data-p="close" class="primary">結束講解</button></div>
-    <div class="pmain"><div class="pleft"><p class="pq">${esc(q.question)}</p><div class="pfig"><div class="psvg"></div><canvas></canvas></div></div><div class="card psol"></div></div>`;
-  const cv = box.querySelector('canvas'); cv.style.pointerEvents = 'none';
-  const paintFig = () => box.querySelector('.psvg').innerHTML = figSVG(q, {w:640,h:460,font:19,pad:55,highlight:hi});
-  const paintSol = () => {
-    const s = q.solution, parts = [];
-    if (shown.has('idea')) parts.push(`<h2>解題思路</h2>${esc(s.idea || '（出題者口頭說明）')}`);
-    if (shown.has('calc')) parts.push(`<h2>計算算式</h2>${esc(s.calc)}${inkSVG(s.strokes)}`);
-    if (shown.has('ans')) parts.push(`<h2>系統驗算</h2>${targets(q).map(t => `${t.name}：${valText(t.v)} ${t.unit}`).join('\n')}`);
-    if (shown.has('tips')) parts.push(`<h2>批改重點</h2>${esc(s.tips || '（無）')}`);
-    box.querySelector('.psol').innerHTML = parts.join('') || '<p class="muted">按上方按鈕，一步一步打開詳解。</p>';
-  };
-  const paintMarks = () => {
-    cv.width = cv.clientWidth; cv.height = cv.clientHeight;
-    const g = cv.getContext('2d'); g.strokeStyle = '#a8503f'; g.lineWidth = 4; g.lineCap = g.lineJoin = 'round';
-    for (const m of marks) { g.beginPath(); m.forEach((p,i) => g[i?'lineTo':'moveTo'](p[0]*cv.width, p[1]*cv.height)); g.stroke(); }
-  };
-  const pos = e => { const b = cv.getBoundingClientRect(); return [(e.clientX-b.left)/b.width, (e.clientY-b.top)/b.height]; };
-  cv.onpointerdown = e => { cur = [pos(e)]; marks.push(cur); try { cv.setPointerCapture(e.pointerId); } catch (_) {} };
-  cv.onpointermove = e => { if (cur) { cur.push(pos(e)); paintMarks(); } };
-  cv.onpointerup = cv.onpointercancel = () => cur = null;
-  box.onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.show) { const k = b.dataset.show; shown.has(k) ? shown.delete(k) : shown.add(k); b.classList.toggle('on'); paintSol(); }
-    if (b.dataset.p === 'hi') { hi = !hi; b.classList.toggle('on'); paintFig(); }
-    if (b.dataset.p === 'draw') { drawing = !drawing; b.classList.toggle('on'); cv.style.pointerEvents = drawing ? 'auto' : 'none'; }
-    if (b.dataset.p === 'clear') { marks = []; paintMarks(); }
-    if (b.dataset.p === 'close') { box.hidden = true; box.innerHTML = ''; }
-  };
-  paintFig(); paintSol(); paintMarks();
-}
-
-/* ========== 導覽 ========== */
-function nav(v) {
-  $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  $$('.view').forEach(m => m.hidden = m.id !== 'view-' + v);
-  if (v === 'bank') { renderBank(); refreshStat(); }
-  if (v === 'teacher') renderTeacher(); else unlocked = false;
-}
-function go(n) {
-  if (n > 1 && !Q.fig.shapes.length) { toast('請先畫圖形。'); n = 1; }
-  if (n > 1) labelSlants();
-  step = n; dimMode = false; dimFirst = null; $('#btnDim').classList.remove('on');
-  [1,2,3].forEach(i => $('#step'+i).hidden = i !== n);
-  $$('#steps [data-step]').forEach(b => b.classList.toggle('on', +b.dataset.step === n));
-  renderAll(); window.scrollTo(0,0);
-}
-function renderAll() {
-  renderMode();
-  $('#selDimStyle').value = Q.fig.dimStyle || 'brace'; $('#selUnit').value = Q.unit; $('#selShade').value = Q.fig.shade || 'gray'; $('#selRule').value = Q.fig.rule;
-  $('#btnUndo').disabled = !history.length;
-  if (step === 1) { renderParams(); renderStage(); renderProps(); }
-  if (step === 2) renderStep2();
-  if (step === 3) renderStep3();
-}
-
-function bind() {
-  $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) { nav(b.dataset.view); if (b.dataset.view === 'make') renderAll(); } };
-  $('#steps').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) go(+b.dataset.step); });
-  $$('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
-  $('#btnNew').onclick = () => {
-    if (dirty && !confirm('目前的草稿還沒存入題庫，開新題目會清除。確定嗎？')) return;
-    Q = blank(Q.mode); tpl = null; sel = null; history = []; edited = false; dirty = false; saveDraft(); go(1);
-  };
-  $('#modeSeg').onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.mode !== 'peri' && Q.fig.shapes.length && isPath(Q.fig)) return toast('這是路線比較題，沒有塗色面積，只能用周長模式。');
-    Q.mode = b.dataset.mode; syncQuestion(); touch(); renderAll();
-  };
-  $('#tplList').onclick = e => { const b = e.target.closest('[data-tpl]'); if (b) chooseTemplate(b.dataset.tpl); };
-  $('#btnBlank').onclick = () => {
-    if (Q.fig.shapes.length && !confirm('清空目前的圖形？（可按「復原」找回）')) return;
-    startFreshIfSaved(); snapshot(); tpl = null; Q.fig = {shapes:[], dims:[], rule:'layer', shade:Q.fig.shade, roundSlant:Q.fig.roundSlant, dimStyle:Q.fig.dimStyle}; sel = null; edited = false; syncQuestion(); touch(); renderAll();
-  };
-  $('#paramBar').onchange = e => { if (e.target.dataset.param) onParam(e.target); };
-  $('#addBar').innerHTML = ADD.map((a,i) => `<button data-add="${i}">＋${a[0]}</button>`).join('');
-  $('#addBar').onclick = e => { const b = e.target.closest('[data-add]'); if (b) addShape(+b.dataset.add); };
-  $('#shapeList').onclick = e => { const b = e.target.closest('[data-sel]'); if (b) { sel = b.dataset.sel; renderStage(); renderProps(); } };
-  $('#props').onchange = e => { if (e.target.dataset.prop) setProp(e.target.dataset.prop, e.target); };
-  $('#props').onclick = e => { const b = e.target.closest('[data-act]'); if (b) shapeAction(b.dataset.act); };
-  $('#dimList').onchange = e => {
-    const t = e.target; snapshot();
-    if (t.dataset.dimtext != null) Q.fig.dims[+t.dataset.dimtext].text = t.value.slice(0,20);
-    if (t.dataset.dimoff != null) Q.fig.dims[+t.dataset.dimoff].off = +t.value;
-    edited = true; touch(); renderAll();
-  };
-  $('#dimList').onclick = e => { const b = e.target.closest('[data-dimdel]'); if (b) { snapshot(); Q.fig.dims.splice(+b.dataset.dimdel,1); edited = true; touch(); renderAll(); } };
-  $('#btnUndo').onclick = () => {
-    const h = history.pop(); if (!h) return;
-    const o = JSON.parse(h); Q.fig = o.fig; edited = true; sel = null; tpl = null; syncQuestion(); touch(); renderAll();
-  };
-  $('#btnSlant').onclick = fixSlants;
-  $('#btnDim').onclick = () => { dimMode = !dimMode; dimFirst = null; $('#btnDim').classList.toggle('on', dimMode); renderStage(); };
-  $('#chkBoundary').onchange = renderStage;
-  $('#selDimStyle').onchange = e => { snapshot(); Q.fig.dimStyle = e.target.value; touch(); renderAll(); };
-  $('#selUnit').onchange = e => { Q.unit = e.target.value; syncQuestion(); touch(); renderAll(); };
-  $('#selShade').onchange = e => { snapshot(); Q.fig.shade = e.target.value; syncQuestion(); touch(); renderAll(); };
-  $('#selRule').onchange = e => { snapshot(); Q.fig.rule = e.target.value; edited = true; syncQuestion(); touch(); renderAll(); };
-  const st = $('#stage');
-  st.addEventListener('pointerdown', stageDown); st.addEventListener('pointermove', stageMove);
-  st.addEventListener('pointerup', stageUp); st.addEventListener('pointercancel', stageUp);
-
-  const field = (id, set) => $(id).addEventListener('input', e => { set(e.target.value); touch(); });
-  field('#inTitle', v => Q.title = v); field('#inAuthor', v => Q.author = v); field('#inSeat', v => Q.seat = v);
-  field('#inQuestion', v => { Q.question = v; Q.customQ = true; });
-  field('#inIdea', v => Q.solution.idea = v); field('#inTips', v => Q.solution.tips = v);
-  field('#inCalc', v => { Q.solution.calc = v; checkCalc(); });
-  $('#btnAutoQ').onclick = () => { Q.customQ = false; syncQuestion(); $('#inQuestion').value = Q.question; touch(); };
-  $('#answerFields').addEventListener('input', e => { Q.mine[e.target.dataset.ans] = e.target.value; $('#checkResult').innerHTML = ''; touch(); });
-  $('#btnCheck').onclick = checkAnswers;
-
-  $$('.chips').forEach(c => c.onclick = e => { const b = e.target.closest('button'); if (b) insertText($('#'+c.dataset.for), b.textContent, true); });
-  $('#selBlock').innerHTML = BLOCKS.map(b => `<option value="${b[0]}">${b[1]}</option>`).join('');
-  $('#selBlock').onchange = renderBlockFields; renderBlockFields();
-  $('#btnBlock').onclick = () => {
-    const b = BLOCKS.find(b => b[0] === $('#selBlock').value);
-    const vals = b[2].map((_,i) => $(`[data-bf="${i}"]`).value.trim());
-    if (vals.some(v => v === '')) return toast('請把積木的數字填完整。');
-    const res = $('[data-bf="res"]').value.trim();
-    if (!res) return toast('請自己算出結果再插入。');
-    insertText($('#inCalc'), `${b[3](vals)}＝${res}`, true);
-    renderBlockFields();
-  };
-  $('#keys').innerHTML = ['×','÷','＋','－','＝','（','）','/360','×3.14','°','公分','平方公分','答：','換行'].map(k => `<button type="button">${k}</button>`).join('');
-  $('#keys').onclick = e => { const b = e.target.closest('button'); if (b) insertText($('#inCalc'), b.textContent === '換行' ? '\n' : b.textContent); };
-  $$('[data-pen]').forEach(b => b.onclick = () => { penKind = b.dataset.pen; $$('[data-pen]').forEach(x => x.classList.toggle('on', x === b)); });
-  $('#inkUndo').onclick = () => { Q.solution.strokes.pop(); drawInk(); refreshInkRef(); touch(); };
-  $('#inkClear').onclick = () => { if (Q.solution.strokes.length && confirm('清空手寫計算紙？')) { Q.solution.strokes = []; drawInk(); refreshInkRef(); touch(); } };
-  $('#inkTaller').onclick = () => { Q.solution.inkH = Math.min(2000, Q.solution.inkH+240); drawInk(); touch(); };
-  $('#btnConvert').onclick = () => {
-    $('#inkRef').hidden = false; refreshInkRef();
-    $('#textPanel').scrollIntoView({behavior:'smooth', block:'start'});
-    toast('手寫稿已放在上方。用算式積木和按鈕，把它整理成文字。');
-  };
-  bindInk();
-  $('#btnSave').onclick = saveQuestion;
-
-  $('#bankSearch').oninput = renderBank;
-  $('#btnExport').onclick = () => { const l = bank(); l.length ? download(l, '複合圖形題庫_' + new Date().toLocaleDateString('sv')) : toast('題庫是空的。'); };
-  $('#fileImport').onchange = async e => { await importFiles([...e.target.files]); e.target.value = ''; };
-  $('#bankList').onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    const pass = CLOUD_ON ? null : load(PKEY);
-    if (b.dataset.send) return sendQuestion(bank().find(q => q.id === b.dataset.send));
-    if (b.dataset.exp) { const q = bank().find(q => q.id === b.dataset.exp); download([q], `${q.seat}_${q.author}_${q.title}`); return; }
-    if (pass && prompt('修改或刪除題目需要老師通行碼（出題者修改自己的題目請找老師）：') !== pass) return toast('通行碼不正確。');
-    if (b.dataset.edit) editQuestion(b.dataset.edit);
-    if (b.dataset.remove && confirm('確定刪除這題？刪除後無法復原。')) { store(KEY, bank().filter(q => q.id !== b.dataset.remove)); renderBank(); }
-  };
-
-  $('#pickList').onchange = e => { picked = e.target.value; $$('.pick').forEach(p => p.classList.toggle('on', p.querySelector('input').checked)); teacherChanged(false); };
-  $('#pVersion').onchange = () => { if ($('#pVersion').value === 'student' && $('#pPer').value === '1') $('#pPer').value = '8'; teacherChanged(true); };
-  $('#pPer').onchange = () => teacherChanged(true);
-  $('#pClass').onchange = () => teacherChanged(true);
-  $('#pPages').onchange = () => teacherChanged(false);
-  $('#btnPrint').onclick = () => window.print();
-  $('#btnPresent').onclick = present;
-  $('#btnPass').onclick = async () => {
-    if (CLOUD_ON) {
-      if (!Cloud.ready) { $('#passMsg').textContent = '雲端還在連線，請稍後再按。'; return; }
-      try { await Cloud.A.signInWithEmailAndPassword(Cloud.auth, $('#inMail').value.trim(), $('#inPass').value); $('#inPass').value = ''; $('#passMsg').textContent = ''; }
-      catch (e) { $('#passMsg').textContent = '帳號或密碼不正確。'; }
-      return;
-    }
-    if ($('#inPass').value === load(PKEY)) { unlocked = true; $('#inPass').value = ''; $('#passMsg').textContent = ''; renderTeacher(); }
-    else $('#passMsg').textContent = '通行碼不正確。';
-  };
-  $('#inPass').onkeydown = e => { if (e.key === 'Enter') $('#btnPass').click(); };
-  $('#btnSetPass').onclick = () => { const v = $('#newPass').value.trim(); store(PKEY, v || null); unlocked = true; $('#newPass').value = ''; toast(v ? '通行碼已設定。' : '已取消通行碼。'); };
-
-  $('#fKey').oninput = $('#fState').onchange = renderTeacher;
-  $('#btnLogout').onclick = () => Cloud.A.signOut(Cloud.auth);
-  $('#btnBackup').onclick = () => Cloud.subs.length ? download(Cloud.subs, '雲端題庫備份_' + new Date().toLocaleDateString('sv')) : toast('目前沒有題目。');
-  $('#btnSub').onclick = async () => {
-    const id = picked, F = Cloud.F, status = $('#selState').value, note = $('#inNote').value.trim().slice(0,60);
-    if (!id) return;
-    try { await F.updateDoc(F.doc(Cloud.db, COL, id), {status, note}); await F.setDoc(F.doc(Cloud.db, COL_ST, id), {status, note, at: Date.now()}); toast('已儲存。'); }
-    catch (e) { toast('儲存失敗：' + (e.code || e.message)); }
-  };
-  $('#btnDel').onclick = async () => {
-    if (!picked || !confirm('確定從雲端刪除這題？無法復原。')) return;
-    const F = Cloud.F, id = picked;
-    try { await F.deleteDoc(F.doc(Cloud.db, COL, id)); await F.deleteDoc(F.doc(Cloud.db, COL_ST, id)); picked = null; toast('已刪除。'); }
-    catch (e) { toast('刪除失敗：' + (e.code || e.message)); }
-  };
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!$('#view-teacher').hidden) scalePreview(); if (step === 3 && !$('#view-make').hidden && !stroke) drawInk(); }, 150); });
-  window.addEventListener('pagehide', saveDraft);
-  window.addEventListener('storage', e => { if (e.key === KEY) { if (!$('#view-bank').hidden) renderBank(); if (!$('#view-teacher').hidden) renderTeacher(); } });
-}
-
-/* ---------- 啟動 ---------- */
-try { localStorage.setItem('gws.test','1'); localStorage.removeItem('gws.test'); }
-catch (e) { warn('這個瀏覽器目前無法儲存資料（可能是無痕模式或預覽視窗）。關閉頁面前請務必匯出題目。'); }
-const d = load(DKEY);
-if (d && d.Q && d.dirty !== undefined) {
-  const c = cleanItem(d.Q);
-  if (c) { Q = c; dirty = !!d.dirty; edited = !!d.edited; tpl = Templates.list.find(t => t.id === d.tpl) || null; tplVals = d.tplVals || {}; if (tpl && !tpl.p.every(p => Number.isFinite(tplVals[p[0]]))) tpl = null; }
-}
-const po = load(OKEY);
-if (po) { $('#pVersion').value = po.ver === 'teacher' ? 'teacher' : 'student'; $('#pPer').value = String([1,6,8].includes(po.per) ? po.per : 8); $('#pClass').value = fin(po.cls,28); $('#pPages').value = fin(po.pages,4); }
-buildLibrary(); bind(); nav('make'); go(1);
-$('#mailRow').hidden = !CLOUD_ON; $('#passDetails').hidden = CLOUD_ON;
-if (CLOUD_ON) $('#bankHint').textContent = '題目先存在這台裝置。想給老師看，請按卡片上的「繳交給老師」；老師處理後，這裡會顯示狀態和留言。';
-else warn('尚未設定 Firebase：目前只能存在這台裝置，無法繳交給老師（請在程式裡貼上 firebaseConfig）。');
-cloudInit();
-if (!Q.fig.shapes.length) { chooseTemplate('ringsec'); history = []; dirty = false; $('#btnUndo').disabled = true; saveDraft(); $('#draftState').textContent = ''; }
-})();
-
-</script>
-</body>
-</html>
+const $=s=>document.querySelector(s),PI=3.14,D=Math.PI/180;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('儲存空間不足或被瀏覽器封鎖')}};
+let tm;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tm);tm=setTimeout(()=>t.style.display='none',2200)};
+const fm=x=>String(+x.toFixed(2));
+const pt=(c,r,a)=>[c[0]+r*Math.cos(a*D),c[1]+r*Math.sin(a*D)];
+const Ln=(p,q)=>({t:'L',p,q}),Ar=(c,r,a0,a1)=>({t:'A',c,r,a0,a1,p:pt(c,r,a0),q:pt(c,r,a1)});
+const OP={bump:'外凸半圓',flat:'平直',cut:'內凹半圓'},MN={peri:'周長',area:'面積',both:'周長＋面積'};
+const TY={
+sector:{n:'圓／扇形（圓心角任意）',p:[['r','半徑',10],['a','圓心角°（360＝整圓）',360]]},
+rect:{n:'長方形／正方形',p:[['w','寬',10],['h','高',10]]},
+rtri:{n:'直角三角形',p:[['a','底',8],['b','高',6]]},
+ring:{n:'圓環／環形扇',p:[['o','外半徑',10],['i','內半徑',5],['a','圓心角°',360]]},
+rcut:{n:'長方形＋角落內凹弧',p:[['w','寬',20],['h','高',20],['r','弧半徑',10],['k','凹角數（1–4）',4]]},
+bump:{n:'長方形＋上凸／下凹半圓',p:[['w','寬（＝半圓直徑）',16],['h','高',16],['top','上緣','bump',['bump','flat','cut']],['bot','下緣','cut',['cut','flat','bump']]]},
+track:{n:'跑道形',p:[['L','直線長',12],['r','半圓半徑',5]]},
+tri:{n:'正三角形＋角落 60° 扇形',p:[['a','邊長',24],['r','扇形半徑',12]]},
+lens:{n:'葉形（兩個 1/4 圓重疊）',p:[['s','正方形邊長',10]]},
+chain:{n:'半圓接力（連續半圓）',p:[['n','個數',3],['d','直徑',8]]}};
+const defp=t=>Object.fromEntries(TY[t].p.map(d=>[d[0],d[2]]));
+const LEN={sector:['r'],rect:['w','h'],rtri:['a','b'],ring:['o','i'],rcut:['w','h','r'],bump:['w','h'],track:['L','r'],tri:['a','r'],lens:['s'],chain:['d']};
+/* ---------- geometry of one component (local coordinates) ---------- */
+function geo(f){const q=f.p,t=f.type,n=v=>+v||0;let lo=[],ax=[];
+if(t=='sector'){const r=n(q.r),a=Math.min(n(q.a),360);
+ lo=a>=360?[[Ar([0,0],r,0,180),Ar([0,0],r,180,360)]]:[[Ln([0,0],[r,0]),Ar([0,0],r,0,a),Ln(pt([0,0],r,a),[0,0])]];ax=[[[0,0],[r,0],r]]}
+else if(t=='rect'){const w=n(q.w),h=n(q.h);lo=[[Ln([0,0],[w,0]),Ln([w,0],[w,h]),Ln([w,h],[0,h]),Ln([0,h],[0,0])]];ax=[[[0,h+8],[w,h+8],w],[[w+8,0],[w+8,h],h]]}
+else if(t=='rtri'){const a=n(q.a),b=n(q.b);lo=[[Ln([0,0],[0,b]),Ln([0,b],[a,b]),Ln([a,b],[0,0])]];ax=[[[0,b+8],[a,b+8],a],[[-8,0],[-8,b],b]]}
+else if(t=='ring'){const o=n(q.o),i=Math.min(n(q.i),o),a=Math.min(n(q.a),360),O=[0,0];
+ lo=a>=360?[[Ar(O,o,0,180),Ar(O,o,180,360)],[Ar(O,i,0,180),Ar(O,i,180,360)]]:[[Ar(O,o,0,a),Ln(pt(O,o,a),pt(O,i,a)),Ar(O,i,a,0),Ln([i,0],[o,0])]];
+ ax=[[O,[o,0],o],[O,[0,i],i]]}
+else if(t=='rcut'){const w=n(q.w),h=n(q.h),k=Math.min(4,Math.max(1,Math.round(n(q.k)))),r=Math.min(n(q.r),w/2,h/2);
+ const C=[[0,0],[w,0],[w,h],[0,h]],I=[[0,r],[w-r,0],[w,h-r],[r,h]],O=[[r,0],[w,r],[w-r,h],[0,h-r]],cut=[0,0,0,0],s=[];
+ [2,0,1,3].slice(0,k).forEach(i=>cut[i]=1);
+ for(let i=0;i<4;i++){const j=(i+1)%4;if(cut[i])s.push(Ar(C[i],r,90*(i+1),90*i));s.push(Ln(cut[i]?O[i]:C[i],cut[j]?I[j]:C[j]))}
+ lo=[s];ax=[[[0,h+8],[w,h+8],w],[[w+8,0],[w+8,h],h]];if(r)ax.push([C[2],[w-r,h],r])}
+else if(t=='bump'){const w=n(q.w),rr=w/2,tp=(q.top=='flat'&&q.bot=='flat')?'bump':q.top,h=Math.max(n(q.h),((tp=='cut'?1:0)+(q.bot=='cut'?1:0))*rr),s=[];
+ s.push(tp=='bump'?Ar([rr,0],rr,180,360):tp=='cut'?Ar([rr,0],rr,180,0):Ln([0,0],[w,0]));s.push(Ln([w,0],[w,h]));
+ s.push(q.bot=='bump'?Ar([rr,h],rr,0,180):q.bot=='cut'?Ar([rr,h],rr,0,-180):Ln([w,h],[0,h]));s.push(Ln([0,h],[0,0]));lo=[s];
+ const y=h+(q.bot=='bump'?rr+8:8);ax=[[[w+8,0],[w+8,h],h],[[0,y],[w,y],w]]}
+else if(t=='track'){const L=n(q.L),r=n(q.r);
+ lo=[[Ln([0,0],[L,0]),Ar([L,r],r,-90,90),Ln([L,2*r],[0,2*r]),Ar([0,r],r,90,270)]];ax=[[[0,2*r+8],[L,2*r+8],L],[[L,r],[L+r,r],r]]}
+else if(t=='tri'){const a=n(q.a),r=Math.min(n(q.r),a/2),H=a*Math.sqrt(3)/2,V=[[a/2,0],[a,H],[0,H]],g=[[120,60],[240,180],[360,300]],s=[];
+ for(let i=0;i<3;i++){s.push(Ar(V[i],r,g[i][0],g[i][1]));s.push(Ln(pt(V[i],r,g[i][1]),pt(V[(i+1)%3],r,g[(i+1)%3][0])))}
+ lo=[s];ax=[[[0,H+8],[a,H+8],a],[V[1],[a-r,H],r]]}
+else if(t=='lens'){const s=n(q.s);lo=[[Ar([0,0],s,0,90),Ar([s,s],s,180,270)]];ax=[[[0,-8],[s,-8],s]]}
+else if(t=='chain'){const N=Math.max(1,Math.round(n(q.n))),d=n(q.d),r=d/2,s=[];
+ for(let i=0;i<N;i++)s.push(Ar([i*d+r,0],r,180,360));s.push(Ln([N*d,0],[0,0]));lo=[s];ax=[[[0,-r-8],[d,-r-8],d]]}
+return{lo,ax}}
+/* ---------- composition: place, region test, exact boundary pieces ---------- */
+const cs_=f=>f.comps||[{type:f.type,p:f.p,x:0,y:0,rot:0,op:'add'}];
+const xf=(c,p)=>{const a=(c.rot||0)*D,co=Math.cos(a),si=Math.sin(a);return[p[0]*co-p[1]*si+(c.x||0),p[0]*si+p[1]*co+(c.y||0)]};
+function place(c){const g=geo(c),r=c.rot||0;return{lo:g.lo.map(l=>l.map(s=>s.t=='L'?Ln(xf(c,s.p),xf(c,s.q)):Ar(xf(c,s.c),s.r,s.a0+r,s.a1+r))),ax:g.ax.map(a=>[xf(c,a[0]),xf(c,a[1]),a[2]])}}
+function inP(lo,x,y){let c=0;for(const l of lo)for(const s of l){if(s.t=='L'){const a=s.p,b=s.q;if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c^=1}
+ else{const dy=y-s.c[1];if(Math.abs(dy)<s.r){const h=Math.sqrt(s.r*s.r-dy*dy),mn=Math.min(s.a0,s.a1),w=Math.abs(s.a1-s.a0);for(const sx of[-1,1])if(s.c[0]+sx*h>x&&(((Math.atan2(dy,sx*h)/D-mn)%360)+360)%360<w)c^=1}}}return c==1}
+const at=(s,t)=>s.t=='L'?[s.p[0]+(s.q[0]-s.p[0])*t,s.p[1]+(s.q[1]-s.p[1])*t]:pt(s.c,s.r,s.a0+(s.a1-s.a0)*t);
+const tan=(s,t)=>{if(s.t=='L'){const l=Math.hypot(s.q[0]-s.p[0],s.q[1]-s.p[1])||1;return[(s.q[0]-s.p[0])/l,(s.q[1]-s.p[1])/l]}const a=(s.a0+(s.a1-s.a0)*t)*D,g=s.a1>s.a0?1:-1;return[-Math.sin(a)*g,Math.cos(a)*g]};
+const L1=s=>s.t=='L'?Math.hypot(s.q[0]-s.p[0],s.q[1]-s.p[1]):s.r*Math.abs(s.a1-s.a0)*PI/180;
+function calc(f){const cs=cs_(f).slice(0,6).map(c=>({c,g:place(c)})),pts=[];
+ cs.forEach(o=>o.g.lo.forEach(l=>l.forEach(s=>{pts.push(s.p,s.q);if(s.t=='A')for(let a=Math.min(s.a0,s.a1);a<Math.max(s.a0,s.a1);a+=10)pts.push(pt(s.c,s.r,a))})));
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),ext=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))||1,eps=ext*1e-9,tl=ext*1e-7;
+ const R=(x,y)=>{let a=0;for(const o of cs)if(o.c.op!='cut'&&inP(o.g.lo,x,y)){a=1;break}if(!a)return 0;for(const o of cs)if(o.c.op=='cut'&&inP(o.g.lo,x,y))return 0;return 1};
+ const near=(s,m)=>{if(s.t=='L'){const dx=s.q[0]-s.p[0],dy=s.q[1]-s.p[1],l2=dx*dx+dy*dy;if(!l2)return 0;let u=((m[0]-s.p[0])*dx+(m[1]-s.p[1])*dy)/l2;u=Math.max(0,Math.min(1,u));return Math.hypot(m[0]-s.p[0]-u*dx,m[1]-s.p[1]-u*dy)<tl?1:0}
+  const dx=m[0]-s.c[0],dy=m[1]-s.c[1];if(Math.abs(Math.hypot(dx,dy)-s.r)>=tl)return 0;const lo=Math.min(s.a0,s.a1),w=Math.abs(s.a1-s.a0);return((Math.atan2(dy,dx)/D-lo)%360+360)%360<=w+1e-6?1:0};
+ const B=(s,j,t)=>{const m=at(s,t),T=tan(s,t),x=-T[1]*eps,y=T[0]*eps;if(R(m[0]+x,m[1]+y)==R(m[0]-x,m[1]-y))return 0;for(let i=0;i<j;i++)for(const q of cs[i].g.lo.flat())if(near(q,m))return 0;return 1};
+ const pieces=(s,j)=>{const N=120,ts=[];for(let i=0;i<=N;i++)ts.push(Math.min(1-1e-6,Math.max(1e-6,i/N)));
+  const iv=[];let s0=B(s,j,ts[0]),st=0;
+  for(let i=1;i<=N;i++){const s1=B(s,j,ts[i]);if(s1!=s0){let a=ts[i-1],b=ts[i];for(let k=0;k<22;k++){const m=(a+b)/2;if(B(s,j,m)==s0)a=m;else b=m}const x=(a+b)/2;if(s1)st=x;else iv.push([st,x]);s0=s1}}
+  if(s0)iv.push([st,1]);return iv};
+ let P=0,A=0;const pcs=[];
+ cs.forEach((o,j)=>o.g.lo.flat().forEach(s=>{if(L1(s)<1e-9)return;pieces(s,j).forEach(([a,b])=>{if(b-a<1e-9)return;pcs.push([s,a,b]);P+=L1(s)*(b-a);
+  const t=(a+b)/2,m=at(s,t),T=tan(s,t),sg=R(m[0]-T[1]*eps,m[1]+T[0]*eps)?1:-1,p=at(s,a),q=at(s,b);
+  if(s.t=='L')A+=sg*(p[0]*q[1]-q[0]*p[1]);else{const u=s.a0+(s.a1-s.a0)*a,v=s.a0+(s.a1-s.a0)*b;A+=sg*(s.r*s.r*(v-u)*PI/180+s.c[0]*s.r*(Math.sin(v*D)-Math.sin(u*D))-s.c[1]*s.r*(Math.cos(v*D)-Math.cos(u*D)))}})}));
+ return{cs,pts,pcs,ax:cs.flatMap(o=>o.g.ax),P,A:A/2}}
+function ref(b){const k=calc(b.fig),p='周長 '+fm(k.P)+' '+b.unit,a='面積 '+fm(k.A)+' 平方'+b.unit;return b.mode=='peri'?p:b.mode=='area'?a:p+'；'+a}
+const NI=[8,10,12,15,20,25,30,40,50,60,80,100,120,150,200,300,500,1000],fx=e=>e/(NI.find(v=>v>=e)||e);
+let uid=0,LV=null,FZ=null;
+function svg(f,o={}){const W=o.w||320,H=o.h||220,m=28,K=calc(f),P=K.pts.slice();if(f.aux)K.ax.forEach(a=>P.push(a[0],a[1]));
+ let sc,ox,oy;
+ if(o.vt){sc=o.vt.sc;ox=o.vt.ox;oy=o.vt.oy}else{const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),bw=Math.max(...xs)-x0||1,bh=Math.max(...ys)-y0||1;
+  sc=Math.min((W-2*m)/bw,(H-2*m)/bh)*fx(Math.max(bw,bh));ox=(W-bw*sc)/2-x0*sc;oy=(H-bh*sc)/2-y0*sc;if(o.save)LV={sc,ox,oy,W}}
+ const T=p=>(p[0]*sc+ox).toFixed(1)+','+(p[1]*sc+oy).toFixed(1);
+ const pa=s=>s.t=='L'?'L'+T(s.q):`A${(s.r*sc).toFixed(1)} ${(s.r*sc).toFixed(1)} 0 ${Math.abs(s.a1-s.a0)>180?1:0} ${s.a1>s.a0?1:0} ${T(s.q)}`;
+ const lp=l=>'M'+T(l[0].p)+l.map(pa).join('')+'Z';
+ let h=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+ K.cs.filter(c=>c.c.op!='cut').forEach(c=>h+=`<path fill-rule="evenodd" fill="var(--sh)" d="${c.g.lo.map(lp).join('')}"/>`);
+ K.cs.filter(c=>c.c.op=='cut').forEach(c=>h+=`<path fill-rule="evenodd" fill="var(--pbg)" d="${c.g.lo.map(lp).join('')}"/>`);
+ K.pcs.forEach(([s,a,b])=>{let d='M'+T(at(s,a));if(s.t=='L')d+='L'+T(at(s,b));else{const u=s.a0+(s.a1-s.a0)*a,v=s.a0+(s.a1-s.a0)*b;d+=`A${(s.r*sc).toFixed(1)} ${(s.r*sc).toFixed(1)} 0 ${Math.abs(v-u)>180?1:0} ${v>u?1:0} ${T(at(s,b))}`}
+  h+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>`});
+ if(o.sel!=null&&K.cs[o.sel])h+=`<path d="${K.cs[o.sel].g.lo.map(lp).join('')}" fill="none" stroke="var(--ac2)" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/>`;
+ if(f.aux)K.ax.forEach(a=>{const p=T(a[0]).split(','),q=T(a[1]).split(',');h+=`<path d="M${p}L${q}" stroke="var(--mu)" stroke-dasharray="4 3" fill="none"/><text x="${(+p[0]+ +q[0])/2}" y="${(+p[1]+ +q[1])/2-4}" font-size="12" text-anchor="middle" fill="var(--mu)">${fm(a[2])}${esc(o.unit||'')}</text>`});
+ return h+'</svg>'}
+/* ---------- state ---------- */
+const st=Object.assign({modes:['peri','area','both'],pin:'0000',cells:8,ver:'student'},ld('cfw_set',{}));
+let bank=ld('cfw_bank',[]),pick=ld('cfw_pick',''),adm=0,tab='make',last='';
+const newCur=()=>({comps:[{type:'sector',p:defp('sector'),x:0,y:0,rot:0,op:'add'}],sel:0,aux:true,unit:'公分',mode:st.modes[0]||'peri',title:'',author:'',seat:'',q:'',edit:0,text:'',img:''});
+let cur=Object.assign(newCur(),ld('cfw_draft',{}));cur.sel=Math.min(cur.sel||0,cur.comps.length-1);
+const C=()=>cur.comps[cur.sel];
+const qtext=()=>`求塗色部分的${MN[cur.mode]}。（π＝3.14，單位：${cur.unit}）`;
+if(!cur.q)cur.q=qtext();
+const keyDev=()=>{let k=ld('cfw_key','');if(!k){k=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');sv('cfw_key',k)}return k};
+/* ---------- student view ---------- */
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function zbase(){const c=C(),ks=LEN[c.type],v=ks.map(k=>Math.max(1,Math.round(+c.p[k]||0))),g=v.reduce(gcd);return{ks,b:v.map(x=>x/g),m:g}}
+function zset(m){const z=zbase(),c=C();m=Math.max(1,Math.min(m,Math.floor(300/Math.max(...z.b))));z.ks.forEach((k,i)=>c.p[k]=z.b[i]*m);sync();pv()}
+const pform=()=>TY[C().type].p.map(d=>d[3]?`<label>${d[1]}<select data-k="${d[0]}">${d[3].map(o=>`<option value="${o}">${OP[o]}</option>`).join('')}</select></label>`:`<label>${d[1]}<input type="number" step="any" min="0" data-k="${d[0]}"></label>`).join('');
+const chips=()=>cur.comps.map((c,i)=>`<button class="${i==cur.sel?'':'gh'}" data-sel="${i}">${i+1} ${TY[c.type].n.split('（')[0]}${c.op=='cut'?' －':' ＋'}</button>`).join('');
+const opts=(a,v)=>a.map(x=>`<option value="${x[0]}"${x[0]==v?' selected':''}>${x[1]}</option>`).join('');
+function sync(){const c=C();document.querySelectorAll('#ps [data-k]').forEach(i=>{if(c.p[i.dataset.k]!=null)i.value=c.p[i.dataset.k]});$('#cx').value=c.x;$('#cy').value=c.y;$('#cr').value=c.rot||0;$('#co').value=c.op}
+function side(){$('#cb').innerHTML=chips();$('#ps').innerHTML=pform();sync()}
+function pv(){$('#pv').innerHTML=svg(cur,{unit:cur.unit,w:480,h:340,save:1,sel:cur.sel,vt:FZ});const z=$('#zl');if(z)z.textContent='比例鎖定　'+LEN[C().type].map(k=>C().p[k]).join(' : ')+' '+cur.unit}
+function mk(){const modes=st.modes.length?st.modes:['peri'];
+$('#app').innerHTML=`<div class="g"><section class="cd"><h3>① 組合圖形</h3>
+<label>題目名稱<input id="ti" maxlength="30" value="${esc(cur.title)}"></label>
+<div class="r"><label>出題者<input id="au" maxlength="20" value="${esc(cur.author)}"></label><label>座號<input id="se" maxlength="3" value="${esc(cur.seat)}"></label></div>
+<div id="cb" class="r w"></div>
+<label>新增元件<select id="nt">${opts(Object.entries(TY).map(([k,v])=>[k,v.n]),'rect')}</select></label>
+<div class="r"><button data-add="add">＋ 疊加</button><button class="gh" data-add="cut">－ 挖掉</button><button class="gh" data-rm="1">刪除選取元件</button></div>
+<h3>選取元件的大小與位置</h3><div id="ps" class="r w"></div>
+<div class="r"><label>位置 x<input id="cx" type="number" step="1"></label><label>位置 y<input id="cy" type="number" step="1"></label><label>旋轉<select id="cr">${opts([[0,'0°'],[90,'90°'],[180,'180°'],[270,'270°']],0)}</select></label><label>運算<select id="co"><option value="add">疊加</option><option value="cut">挖掉</option></select></label></div>
+<div class="r"><label>單位<select id="un">${opts(['公分','公尺','cm','m'].map(x=>[x,x]),cur.unit)}</select></label><label class="ck"><input type="checkbox" id="ax"${cur.aux?' checked':''}> 標示尺寸</label></div>
+<div class="r">${modes.map(m=>`<label class="ck"><input type="radio" name="mo" value="${m}"${cur.mode==m?' checked':''}>${MN[m]}</label>`).join('')}</div>
+<label>題目文字<textarea id="qu" rows="2" maxlength="200">${esc(cur.q)}</textarea></label></section>
+<section class="cd"><h3>② 圖形預覽</h3><div id="pv"></div><div class="r" id="zb"><button class="gh" data-z="-1">－ 縮小</button><span id="zl" class="mu"></span><button class="gh" data-z="1">＋ 放大</button></div>
+<div class="mu">點圖形選取元件；單指拖曳＝移動（整數格）；兩指張開或捏合＝縮放（比例固定、邊長為整數）。</div>
+<h3>③ 詳解（手寫）</h3><canvas id="pad" width="640" height="300"></canvas>
+<div><button class="gh" id="clr">清除手寫</button> <span class="mu">手寫內容會自動存檔</span></div>
+<h3>④ 詳解（算式，π＝3.14）</h3><textarea id="tx" rows="5" placeholder="例：10×2×3.14×1/4＝15.7">${esc(cur.text)}</textarea>
+<div class="qb">${['×','÷','＋','－','＝','3.14','1/2','1/4','（','）','答：'].map(x=>`<button data-ins="${x}">${x}</button>`).join('')}<button data-fmt="1">整理成詳解格式</button></div>
+<button id="sub" style="margin-top:10px">存入題庫</button><label>投稿碼（供老師匯入）<textarea id="out" rows="2" readonly>${esc(last)}</textarea></label></section></div>`;
+side();pv();pad();zoomInit()}
+function hit(x,y){for(let i=cur.comps.length-1;i>=0;i--){if(inP(place(cur.comps[i]).lo,x,y))return i}return -1}
+function zoomInit(){const e=$('#pv'),P=new Map();let mode=0,d0=1,m0=1,sx,sy,x0,y0;
+ const rc=()=>e.querySelector('svg').getBoundingClientRect(),dd=()=>{const a=[...P.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
+ e.onpointerdown=x=>{P.set(x.pointerId,[x.clientX,x.clientY]);e.setPointerCapture(x.pointerId);FZ=Object.assign({},LV);
+  if(P.size==1){const r=rc(),k=LV.W/r.width,h=hit(((x.clientX-r.left)*k-LV.ox)/LV.sc,((x.clientY-r.top)*k-LV.oy)/LV.sc);if(h>=0&&h!=cur.sel){cur.sel=h;side();pv()}sx=x.clientX;sy=x.clientY;x0=C().x;y0=C().y;mode=1}
+  else if(P.size==2){d0=dd()||1;m0=zbase().m;mode=2}};
+ e.onpointermove=x=>{if(!P.has(x.pointerId))return;P.set(x.pointerId,[x.clientX,x.clientY]);
+  if(mode==1&&P.size==1){const k=LV.W/rc().width/LV.sc;C().x=x0+Math.round((x.clientX-sx)*k);C().y=y0+Math.round((x.clientY-sy)*k);sync();pv()}
+  else if(mode==2&&P.size==2)zset(Math.round(m0*dd()/d0))};
+ e.onpointerup=e.onpointercancel=x=>{P.delete(x.pointerId);if(!P.size){mode=0;FZ=null;pv();sv('cfw_draft',cur)}};
+ e.onwheel=x=>{x.preventDefault();zset(zbase().m+(x.deltaY<0?1:-1));sv('cfw_draft',cur)}}
+function pad(){const c=$('#pad'),x=c.getContext('2d');x.fillStyle='#fffdf8';x.fillRect(0,0,c.width,c.height);
+ if(cur.img){const im=new Image();im.onload=()=>x.drawImage(im,0,0);im.src=cur.img}
+ x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#3b3a36';let d=0;
+ const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.onpointerdown=e=>{d=1;c.setPointerCapture(e.pointerId);const p=pos(e);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+.1,p[1]);x.stroke();e.preventDefault()};
+ c.onpointermove=e=>{if(!d)return;const p=pos(e);x.lineTo(p[0],p[1]);x.stroke()};
+ c.onpointerup=c.onpointercancel=()=>{if(!d)return;d=0;cur.img=c.toDataURL('image/png');sv('cfw_draft',cur)};
+ $('#clr').onclick=()=>{x.fillStyle='#fffdf8';x.fillRect(0,0,c.width,c.height);cur.img='';sv('cfw_draft',cur)}}
+function submit(){const m=[];if(!cur.title.trim())m.push('題目名稱');if(!cur.author.trim())m.push('出題者');if(!cur.seat.trim())m.push('座號');
+ if(!cur.text.trim()&&!cur.img)m.push('詳解');if(m.length)return toast('請補上：'+m.join('、'));
+ const r={id:'q'+Date.now().toString(36),title:cur.title.trim(),author:cur.author.trim(),seat:cur.seat.trim(),question:cur.q.slice(0,200),customQ:!!cur.edit,mode:cur.mode,unit:cur.unit,
+ fig:{comps:cur.comps,aux:cur.aux},solution:{text:cur.text,img:cur.img},updated:Date.now(),key:keyDev(),status:'new',submittedAt:Date.now()};
+ bank.push(r);sv('cfw_bank',bank);last=JSON.stringify(r);const a=cur.author,s=cur.seat;cur=newCur();cur.author=a;cur.seat=s;cur.q=qtext();sv('cfw_draft',cur);mk();toast('已存入題庫，謝謝出題！')}
+/* ---------- teacher view ---------- */
+function sheet(){const q=bank.find(b=>b.id==pick);if(!q)return'<p style="padding:20px">尚未指定今日題目</p>';
+ const t=st.ver=='teacher',n=t?1:st.cells;
+ const cell=`<div class="cell"><div class="hd"><span>座號 ______　姓名 ____________</span><span>${esc(q.author)}（${esc(q.seat)}）出題</span></div><b>${esc(q.title)}</b><div>${esc(q.question)}</div>${svg(q.fig,{w:300,h:200,unit:q.unit})}${t?`<div><b>詳解（π＝3.14）</b><pre>${esc(q.solution.text)}</pre>${q.solution.img?`<img src="${q.solution.img}">`:''}<div class="mu">系統核對：${ref(q)}</div></div>`:'<div class="ws">計算與答案：</div>'}</div>`;
+ return`<div id="sheet" class="${t?'c1':''}" style="--rows:${t?1:n/2}">${cell.repeat(n)}</div>`}
+function tc(){const a=$('#app');
+ if(!adm){a.innerHTML=`<section class="cd"><h3>教師後台</h3><label>教師密碼<input id="pin" type="password"></label><button id="go">進入</button><p class="mu">預設密碼 0000，進入後請更改（此密碼僅存在本機，防誤觸用）。</p></section>`;
+  $('#go').onclick=()=>{if($('#pin').value==st.pin){adm=1;tc()}else toast('密碼不正確')};return}
+ a.innerHTML=`<section class="cd"><h3>題型設定</h3><div class="r">${Object.keys(MN).map(m=>`<label class="ck"><input type="checkbox" data-m="${m}"${st.modes.includes(m)?' checked':''}>${MN[m]}模式</label>`).join('')}</div>
+<h3>列印設定</h3><div class="r"><label>每張 A4 格數<select data-s="cells">${opts([[8,'8 格'],[6,'6 格']],st.cells)}</select></label><label>版本<select data-s="ver">${opts([['student','學生練習版（無詳解）'],['teacher','教師／出題者講解版（含詳解，單題整頁）']],st.ver)}</select></label><label>更改密碼<input data-s="pin" value="${esc(st.pin)}"></label></div>
+<button id="pp">預覽並列印</button> <span class="mu">${pick?'今日題：'+esc((bank.find(b=>b.id==pick)||{}).title):'請先在下方挑選今日題'}（28 人 ÷ 8 格＝印 4 張）</span>
+<h3>資料備份</h3><textarea id="jx" rows="3" placeholder="貼上學生投稿碼或整包題庫後按匯入"></textarea><button class="gh" id="ex">匯出整包題庫</button> <button class="gh" id="im">匯入</button></section>
+<section class="cd"><h3>題庫（${bank.length}）</h3>${bank.slice().reverse().map(b=>`<div class="it${b.id==pick?' pk':''}"><div class="th">${svg(b.fig,{w:200,h:140,unit:b.unit})}</div><div><b>${esc(b.title)}</b> <span class="mu">${esc(b.author)}（${esc(b.seat)}）· ${MN[b.mode]}</span><div class="mu">${esc(b.question)}</div><div class="mu">系統核對：${ref(b)}</div>
+<details><summary>詳解</summary><pre>${esc(b.solution.text)}</pre>${b.solution.img?`<img class="hw" src="${b.solution.img}">`:''}</details>
+<button data-pk="${b.id}">${b.id==pick?'✓ 今日題':'設為今日題'}</button> <button class="gh" data-del="${b.id}">刪除</button></div></div>`).join('')||'<p class="mu">還沒有題目</p>'}</section>`}
+/* ---------- events ---------- */
+function go(t){tab=t;$('#t1').className=t=='make'?'':'gh';$('#t2').className=t=='tea'?'':'gh';t=='make'?mk():tc()}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab)return go(t.dataset.tab);
+ if(t.id=='sub')return submit();
+ if(t.dataset.z){zset(zbase().m+ +t.dataset.z);sv('cfw_draft',cur);return}
+ if(t.dataset.sel!=null){cur.sel=+t.dataset.sel;side();pv();return}
+ if(t.dataset.add){if(cur.comps.length>=6)return toast('最多 6 個元件');const ty=$('#nt').value;cur.comps.push({type:ty,p:defp(ty),x:0,y:0,rot:0,op:t.dataset.add});cur.sel=cur.comps.length-1;side();pv();sv('cfw_draft',cur);return}
+ if(t.dataset.rm){if(cur.comps.length<2)return toast('至少保留一個元件');cur.comps.splice(cur.sel,1);cur.sel=Math.max(0,cur.sel-1);side();pv();sv('cfw_draft',cur);return}
+ if(t.dataset.ins!=null){const x=$('#tx'),s=x.selectionStart,v=t.dataset.ins;x.value=x.value.slice(0,s)+v+x.value.slice(x.selectionEnd);x.focus();x.selectionStart=x.selectionEnd=s+v.length;cur.text=x.value;sv('cfw_draft',cur);return}
+ if(t.dataset.fmt){const L=$('#tx').value.replace(/\*/g,'×').replace(/\//g,'÷').replace(/=/g,'＝').replace(/\+/g,'＋').split('\n').map(s=>s.replace(/^\(\d+\)\s*/,'').trim()).filter(Boolean);
+  $('#tx').value=L.map((s,i)=>/^答/.test(s)?s:`(${i+1}) ${s}`).join('\n');cur.text=$('#tx').value;sv('cfw_draft',cur);return}
+ if(t.dataset.pk){pick=t.dataset.pk;sv('cfw_pick',pick);return tc()}
+ if(t.dataset.del){if(confirm('確定刪除這題？')){bank=bank.filter(b=>b.id!=t.dataset.del);if(pick==t.dataset.del)pick='';sv('cfw_bank',bank);sv('cfw_pick',pick);tc()}return}
+ if(t.id=='pp'){if(!pick)return toast('請先挑選今日題');$('#sheetBox').innerHTML=sheet();$('#ov').classList.add('on');document.body.classList.add('pr')}
+ if(t.id=='cl'){$('#ov').classList.remove('on');document.body.classList.remove('pr')}
+ if(t.id=='doPrint')window.print();
+ if(t.id=='ex')$('#jx').value=JSON.stringify(bank);
+ if(t.id=='im'){try{let v=JSON.parse($('#jx').value);if(!Array.isArray(v))v=[v];let c=0;v.forEach(r=>{if(r&&r.id&&r.fig&&(r.fig.comps||TY[r.fig.type])&&!bank.some(b=>b.id==r.id)){bank.push(r);c++}});sv('cfw_bank',bank);toast('已匯入 '+c+' 題');tc()}catch(x){toast('格式不正確')}}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.m!=null){const m=t.dataset.m;st.modes=st.modes.filter(x=>x!=m);if(t.checked)st.modes.push(m);if(!st.modes.length){st.modes=['peri'];toast('至少保留一種模式');tc()}sv('cfw_set',st);return}
+ if(t.dataset.s){st[t.dataset.s]=t.dataset.s=='cells'?+t.value:t.value;sv('cfw_set',st);return}
+ if(tab!='make')return;
+ if(t.dataset.k)C().p[t.dataset.k]=t.tagName=='SELECT'?t.value:(t.value===''?0:+t.value);
+ else{const m={ti:'title',au:'author',se:'seat',un:'unit',qu:'q',tx:'text'}[t.id];if(m)cur[m]=t.value;if(t.id=='qu')cur.edit=1;if(t.name=='mo')cur.mode=t.value;if(t.id=='ax')cur.aux=t.checked;
+  if(t.id=='cx')C().x=Math.round(+t.value||0);if(t.id=='cy')C().y=Math.round(+t.value||0);if(t.id=='cr')C().rot=+t.value;if(t.id=='co'){C().op=t.value;$('#cb').innerHTML=chips()}}
+ if(!cur.edit){cur.q=qtext();if(t.id!='qu')$('#qu').value=cur.q}
+ pv();sv('cfw_draft',cur)});
+go('make');
+</script></body></html>
