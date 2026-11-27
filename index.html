@@ -217,6 +217,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
         <button id="btnDim">標尺寸</button>
         <button id="btnSlant" title="把梯形、平行四邊形、直角三角形的斜邊調成整數，並自動標出長度">斜邊取整數</button>
         <label class="chk"><input type="checkbox" id="chkBoundary"> 描出周界</label>
+        <label>尺寸樣式 <select id="selDimStyle"><option value="brace">大括號</option><option value="dash">虛線</option></select></label>
         <label>單位 <select id="selUnit"><option>公分</option><option>公尺</option></select></label>
         <label>塗色 <select id="selShade"><option value="gray">灰色</option><option value="hatch">斜線</option><option value="sage">鼠尾草綠</option><option value="blue">霧藍</option><option value="clay">陶土粉</option><option value="none">不塗色</option></select></label>
         <label>塗色方式 <select id="selRule"><option value="layer">加入與挖除（後放蓋前面）</option><option value="overlap">只塗重疊處</option></select></label>
@@ -831,8 +832,28 @@ const Draw = (() => {
       return `<text x="${f(x)}" y="${f(y)}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="#1f1f1c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" ${extra}>${esc(t)}</text>`;
     };
     let labels = '';
+    /* 沿著圖形邊線的尺寸標註：往圖形內側平移，兩端畫延伸線和箭頭，一眼看出量的是哪一段 */
+    function edgeDim(a, b, ang, t) {
+      if (fig.dimStyle !== 'dash') return brace(a, b, 1, t);
+      const d = fs*1.05/T.s, n = [-Math.sin(ang), Math.cos(ang)];
+      const a2 = [a[0]+n[0]*d, a[1]+n[1]*d], b2 = [b[0]+n[0]*d, b[1]+n[1]*d];
+      const A = X(a2), B = X(b2), L = Math.hypot(B[0]-A[0], B[1]-A[1]) || 1, u = [(B[0]-A[0])/L, (B[1]-A[1])/L], v = [-u[1], u[0]];
+      const arrow = (P, k) => `<path d="M${f(P[0])} ${f(P[1])}L${f(P[0]+k*u[0]*9+v[0]*3.2)} ${f(P[1]+k*u[1]*9+v[1]*3.2)}L${f(P[0]+k*u[0]*9-v[0]*3.2)} ${f(P[1]+k*u[1]*9-v[1]*3.2)}Z" fill="#45463f"/>`;
+      out += `<path d="M${f(A[0])} ${f(A[1])}L${f(B[0])} ${f(B[1])}" stroke="#45463f" stroke-width="1.3" fill="none"/>` + arrow(A, 1) + arrow(B, -1);
+      for (const [p, q] of [[a, a2], [b, b2]]) { const P = X(p), Q = X(q); out += `<path d="M${f(P[0])} ${f(P[1])}L${f(Q[0])} ${f(Q[1])}" stroke="#45463f" stroke-width="1" fill="none"/>`; }
+      labels += text([(A[0]+B[0])/2, (A[1]+B[1])/2], t);
+    }
     /* 尺寸線：off≠0 畫弧形虛線，off=0 直接畫在圖內 */
+    /* 大括號標註：括號貼著線段，尖端指向外側，長度寫在尖端外面 */
+    function brace(a, b, side, t) {
+      const A = X(a), B = X(b), dx = B[0]-A[0], dy = B[1]-A[1], L = Math.hypot(dx, dy) || 1;
+      const u = [dx/L, dy/L], v = [dy/L*side, -dx/L*side], g = 3, h = Math.min(fs*.8, L/5);
+      const P = (x, y) => f(A[0] + u[0]*x + v[0]*y) + ' ' + f(A[1] + u[1]*x + v[1]*y), m = L/2, k = g + h/2;
+      out += `<path d="M${P(0,g)}Q${P(0,k)} ${P(h,k)}L${P(m-h,k)}Q${P(m,k)} ${P(m,g+h)}Q${P(m,k)} ${P(m+h,k)}L${P(L-h,k)}Q${P(L,k)} ${P(L,g)}" stroke="#45463f" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+      if (t) labels += text([A[0] + u[0]*m + v[0]*(g+h+fs*.85), A[1] + u[1]*m + v[1]*(g+h+fs*.85)], t);
+    }
     function dimension(a, b, off, t, at = .5) {
+      if (fig.dimStyle !== 'dash') return brace(a, b, off < 0 ? -1 : 1, t);
       const A = X(a), B = X(b), dx = B[0]-A[0], dy = B[1]-A[1], L = Math.hypot(dx,dy) || 1;
       /* 畫布座標中，對應數學座標左法向量 */
       const nx = dy/L, ny = -dx/L;
@@ -887,7 +908,8 @@ const Draw = (() => {
           dimension(c, Geo.at(c,s.r,b), isSec ? 1 : 0, num(s.r)+' '+unit);
         } else {
           const a = isSec ? start : (fig.shapes.indexOf(s) % 2 ? 150 : -25)*Geo.D;
-          dimension(c, Geo.at(c,s.r,a), 0, num(s.r)+' '+unit);
+          if (isSec) edgeDim(c, Geo.at(c,s.r,a), a, num(s.r)+' '+unit);
+          else dimension(c, Geo.at(c,s.r,a), 0, num(s.r)+' '+unit);
         }
       }
       if (s.ang && s.sweep && s.sweep < 360) {
@@ -966,7 +988,7 @@ function cleanFig(f) {
     return o;
   });
   const dims = (Array.isArray(f.dims) ? f.dims.slice(0,30) : []).map((d,i) => ({id:'d'+i+Math.random().toString(36).slice(2,6), a:pt(d && d.a), b:pt(d && d.b), off:Math.max(-3,Math.min(3,fin(d && d.off))), text:str(d && d.text,20), hide:!!(d && d.hide)}));
-  return {shapes, dims, roundSlant:!!f.roundSlant, rule:one(f.rule,['layer','overlap']), shade:one(f.shade,['gray','hatch','sage','blue','clay','none'])};
+  return {shapes, dims, roundSlant:!!f.roundSlant, dimStyle:one(f.dimStyle,['brace','dash']), rule:one(f.rule,['layer','overlap']), shade:one(f.shade,['gray','hatch','sage','blue','clay','none'])};
 }
 function cleanStrokes(a) {
   return (Array.isArray(a) ? a.slice(0,1500) : []).map(s => ({c:one(s && s.c,['pen','red']), p:(Array.isArray(s && s.p) ? s.p.slice(0,2000) : []).map(pt)})).filter(s => s.p.length);
@@ -1201,7 +1223,7 @@ function buildLibrary() {
 }
 function applyTemplate(t, vals) {
   const fig = t.make(vals);
-  fig.shade = Q.fig.shade; fig.roundSlant = Q.fig.roundSlant;
+  fig.shade = Q.fig.shade; fig.roundSlant = Q.fig.roundSlant; fig.dimStyle = Q.fig.dimStyle;
   Q.fig = fig; edited = false; sel = null; dimFirst = null;
   Q.mine = {peri:'',area:'',red:'',blue:''};
 }
@@ -1781,7 +1803,7 @@ function go(n) {
 }
 function renderAll() {
   renderMode();
-  $('#selUnit').value = Q.unit; $('#selShade').value = Q.fig.shade || 'gray'; $('#selRule').value = Q.fig.rule;
+  $('#selDimStyle').value = Q.fig.dimStyle || 'brace'; $('#selUnit').value = Q.unit; $('#selShade').value = Q.fig.shade || 'gray'; $('#selRule').value = Q.fig.rule;
   $('#btnUndo').disabled = !history.length;
   if (step === 1) { renderParams(); renderStage(); renderProps(); }
   if (step === 2) renderStep2();
@@ -1804,7 +1826,7 @@ function bind() {
   $('#tplList').onclick = e => { const b = e.target.closest('[data-tpl]'); if (b) chooseTemplate(b.dataset.tpl); };
   $('#btnBlank').onclick = () => {
     if (Q.fig.shapes.length && !confirm('清空目前的圖形？（可按「復原」找回）')) return;
-    startFreshIfSaved(); snapshot(); tpl = null; Q.fig = {shapes:[], dims:[], rule:'layer', shade:Q.fig.shade, roundSlant:Q.fig.roundSlant}; sel = null; edited = false; syncQuestion(); touch(); renderAll();
+    startFreshIfSaved(); snapshot(); tpl = null; Q.fig = {shapes:[], dims:[], rule:'layer', shade:Q.fig.shade, roundSlant:Q.fig.roundSlant, dimStyle:Q.fig.dimStyle}; sel = null; edited = false; syncQuestion(); touch(); renderAll();
   };
   $('#paramBar').onchange = e => { if (e.target.dataset.param) onParam(e.target); };
   $('#addBar').innerHTML = ADD.map((a,i) => `<button data-add="${i}">＋${a[0]}</button>`).join('');
@@ -1826,6 +1848,7 @@ function bind() {
   $('#btnSlant').onclick = fixSlants;
   $('#btnDim').onclick = () => { dimMode = !dimMode; dimFirst = null; $('#btnDim').classList.toggle('on', dimMode); renderStage(); };
   $('#chkBoundary').onchange = renderStage;
+  $('#selDimStyle').onchange = e => { snapshot(); Q.fig.dimStyle = e.target.value; touch(); renderAll(); };
   $('#selUnit').onchange = e => { Q.unit = e.target.value; syncQuestion(); touch(); renderAll(); };
   $('#selShade').onchange = e => { snapshot(); Q.fig.shade = e.target.value; syncQuestion(); touch(); renderAll(); };
   $('#selRule').onchange = e => { snapshot(); Q.fig.rule = e.target.value; edited = true; syncQuestion(); touch(); renderAll(); };
