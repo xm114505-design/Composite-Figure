@@ -215,6 +215,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
       <div class="toolbar">
         <button id="btnUndo">復原</button>
         <button id="btnDim">標尺寸</button>
+        <button id="btnSlant" title="把梯形、平行四邊形、直角三角形的斜邊調成整數，並自動標出長度">斜邊取整數</button>
         <label class="chk"><input type="checkbox" id="chkBoundary"> 描出周界</label>
         <label>單位 <select id="selUnit"><option>公分</option><option>公尺</option></select></label>
         <label>塗色 <select id="selShade"><option value="gray">灰色</option><option value="hatch">斜線</option><option value="sage">鼠尾草綠</option><option value="blue">霧藍</option><option value="clay">陶土粉</option><option value="none">不塗色</option></select></label>
@@ -542,10 +543,12 @@ const Geo = (() => {
     const o = t.arcs.get(key) || {factor, th:0};
     o.th += dTheta; t.arcs.set(key, o);
   }
-  function addLen(t, e) {
+  const slanted = e => { const dx = Math.abs(e.q[0]-e.p[0]), dy = Math.abs(e.q[1]-e.p[1]), l = Math.hypot(dx, dy); return dx > 1e-6*l && dy > 1e-6*l; };
+  function addLen(t, e, rs) {
     if (e.k === 'A') addArcTerm(t, e.r, e.sw);
     else {
-      const l = elen(e); t.c += l;
+      let l = elen(e); if (rs && slanted(e)) l = Math.round(l);   // 斜邊四捨五入成整數（圖不按比例）
+      t.c += l;
       if (Math.abs(l*1000 - Math.round(l*1000)) > 1e-3) t.odd = true;
     }
   }
@@ -562,6 +565,7 @@ const Geo = (() => {
   }
 
   function analyze(fig) {
+    const rs = true;   // 斜邊一律四捨五入成整數（圖不按比例）
     const shapes = fig.shapes.filter(s => s.type !== 'arrow');
     const items = [];
     shapes.forEach(s => prims(s).forEach(p => items.push({p, s})));
@@ -584,8 +588,8 @@ const Geo = (() => {
     let hasRed = false, hasBlue = false;
     for (const u of order) {
       const e = u.e, m = u.m;
-      if (u.colors.has('red')) { addLen(red, e); hasRed = true; }
-      if (u.colors.has('blue')) { addLen(blue, e); hasBlue = true; }
+      if (u.colors.has('red')) { addLen(red, e, rs); hasRed = true; }
+      if (u.colors.has('blue')) { addLen(blue, e, rs); hasBlue = true; }
       let n;
       if (e.k === 'L') { const dx = e.q[0]-e.p[0], dy = e.q[1]-e.p[1]; n = [-dy/u.l, dx/u.l]; }
       else n = [(e.c[0]-m[0])/e.r, (e.c[1]-m[1])/e.r];       // 指向左側（圓心）
@@ -594,7 +598,7 @@ const Geo = (() => {
       if (left === right) continue;
       const rev = !left;
       boundary.push({e, rev, colors:[...u.colors]});
-      addLen(P, e);
+      addLen(P, e, rs);
       if (e.k === 'L') {
         const a = rev ? e.q : e.p, b = rev ? e.p : e.q;
         Ar.c += (a[0]*b[1] - b[0]*a[1])/2;
@@ -902,7 +906,8 @@ const Draw = (() => {
     }
     for (const d of fig.dims) {
       if (d.hide) continue;
-      dimension(d.a, d.b, d.off, d.text || num(Geo.dist(d.a,d.b)) + ' ' + unit);
+      { const dl = Geo.dist(d.a,d.b), sl = Math.abs(d.a[0]-d.b[0]) > 1e-6*dl && Math.abs(d.a[1]-d.b[1]) > 1e-6*dl;
+      dimension(d.a, d.b, d.off, d.text || num(sl ? Math.round(dl) : dl) + ' ' + unit); }
     }
     out += labels;
     if (o.sel) {
@@ -960,7 +965,7 @@ function cleanFig(f) {
     return o;
   });
   const dims = (Array.isArray(f.dims) ? f.dims.slice(0,30) : []).map((d,i) => ({id:'d'+i+Math.random().toString(36).slice(2,6), a:pt(d && d.a), b:pt(d && d.b), off:Math.max(-3,Math.min(3,fin(d && d.off))), text:str(d && d.text,20), hide:!!(d && d.hide)}));
-  return {shapes, dims, rule:one(f.rule,['layer','overlap']), shade:one(f.shade,['gray','hatch','sage','blue','clay','none'])};
+  return {shapes, dims, roundSlant:!!f.roundSlant, rule:one(f.rule,['layer','overlap']), shade:one(f.shade,['gray','hatch','sage','blue','clay','none'])};
 }
 function cleanStrokes(a) {
   return (Array.isArray(a) ? a.slice(0,1500) : []).map(s => ({c:one(s && s.c,['pen','red']), p:(Array.isArray(s && s.p) ? s.p.slice(0,2000) : []).map(pt)})).filter(s => s.p.length);
@@ -1070,7 +1075,7 @@ function renderCtl() {
 /* ---------- 狀態 ---------- */
 function blank(mode='peri') {
   return {id:newId(), title:'', author:'', seat:'', question:'', customQ:false, mode, unit:'公分',
-    fig:{shapes:[], dims:[], rule:'layer', shade:'gray'}, mine:{peri:'',area:'',red:'',blue:''},
+    fig:{shapes:[], dims:[], rule:'layer', shade:'gray', roundSlant:true}, mine:{peri:'',area:'',red:'',blue:''},
     solution:{idea:'',calc:'',tips:'',strokes:[],inkH:420}, updated:Date.now()};
 }
 let Q = blank(), tpl = null, tplVals = {}, edited = false, sel = null, history = [], step = 1;
@@ -1120,6 +1125,61 @@ function toast(m) {
   const t = $('#toast'); t.textContent = m; t.hidden = false;
   clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 3200);
 }
+
+/* ---------- 斜邊取整數：調整數值讓斜邊剛好是整數，並自動標上長度 ---------- */
+const isInt = v => Math.abs(v - Math.round(v)) < 1e-6;
+function slantInfo(s, v) {   // 局部座標中的各條邊（只看斜邊相關）：{p,q} 兩端點
+  if (s.type === 'tri_right') return {keys:['w','h'], edges:[[[v.w,0],[0,v.h]]]};
+  if (s.type === 'trap') return {keys:['a','h'], edges:[[[0,0],[v.off,v.h]], [[s.b,0],[v.off+v.a,v.h]]]};
+  if (s.type === 'para') return {keys:['off','h'], edges:[[[0,0],[v.off,v.h]]]};
+  return null;
+}
+const slantOK = (info, v) => info.edges.every(([p,q]) => { const dx = q[0]-p[0], dy = q[1]-p[1];
+  if (!isInt(dx) || !isInt(dy)) return false; const r = Math.round(Math.hypot(dx, dy)); return r*r === Math.round(dx*dx + dy*dy); });
+function fixSlants() {
+  const done = [], fail = [];
+  const work = Q.fig.shapes.map(s => { const info = slantInfo(s, s); return info && !slantOK(info, s) && info.edges.some(([p,q]) => Math.abs(q[0]-p[0]) > 1e-9 && Math.abs(q[1]-p[1]) > 1e-9) ? {s, info} : null; }).filter(Boolean);
+  if (!work.length) return toast(Q.fig.shapes.some(s => s.type === 'tri_iso') ? '等腰直角三角形的斜邊是「邊長×1.414…」，不可能是整數。請改用「直角三角形」。' : '目前沒有需要調整的斜邊。');
+  snapshot();
+  for (const {s, info} of work) {
+    const [k0, k1] = info.keys; let best = null;
+    for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) {
+      const v = Object.assign({}, s, {[k0]: Math.round(s[k0]) + i, [k1]: Math.round(s[k1]) + j});
+      if (v[k1] < 1 || (k0 !== 'off' && v[k0] < 1)) continue;
+      const inf = slantInfo(s, v); if (!slantOK(inf, v)) continue;
+      const grow = k0 === 'a' ? Math.max(0, v.a - s.a) : 0;           // 上底盡量不要變長，避免伸出別的圖形外
+      const cost = (v[k0]-s[k0])**2 + (v[k1]-s[k1])**2 + grow*grow*2;
+      if (!best || cost < best.cost) best = {cost, v};
+    }
+    if (!best) { fail.push(NAMES[s.type]); continue; }
+    const old = info.edges.map(([p,q]) => [Geo.xf(s,p), Geo.xf(s,q)]);
+    const near = (a,b) => Geo.dist(a,b) < 1e-6;
+    Q.fig.dims = Q.fig.dims.filter(d => !old.some(([A,B]) => (near(d.a,A) && near(d.b,B)) || (near(d.a,B) && near(d.b,A))));
+    s[k0] = best.v[k0]; s[k1] = best.v[k1];
+    const P = Geo.poly(s), cen = [P.reduce((n,p) => n+p[0],0)/P.length, P.reduce((n,p) => n+p[1],0)/P.length];
+    const [p,q] = slantInfo(s, s).edges[0], A = Geo.xf(s,p), B = Geo.xf(s,q), dx = B[0]-A[0], dy = B[1]-A[1];
+    const left = [-dy, dx], m = [(A[0]+B[0])/2 - cen[0], (A[1]+B[1])/2 - cen[1]];
+    Q.fig.dims.push({id:'d'+newId(), a:A, b:B, off: (left[0]*m[0] + left[1]*m[1]) >= 0 ? 1 : -1, text:''});
+    done.push(`${NAMES[s.type]}斜邊＝${num(Math.hypot(dx, dy))} ${Q.unit}`);
+  }
+  edited = true; syncQuestion(); touch(); renderAll();
+  toast(done.length ? `已調整並標上尺寸：${done.join('、')}。不滿意可按「復原」。` : '找不到整數斜邊的組合，請先把上、下底或高改成整數。');
+  if (fail.length && done.length) setTimeout(() => toast(`${fail.join('、')}找不到整數斜邊，請先把邊長改成整數。`), 3300);
+}
+/* 把周界上沒有標長度的斜邊，自動補上尺寸線（顯示的是四捨五入後的整數） */
+function labelSlants() {
+  const b = Draw.bounds(Q.fig), cen = [(b[0]+b[2])/2, (b[1]+b[3])/2], near = (a,c) => Geo.dist(a,c) < 1e-6;
+  let n = 0;
+  for (const {e} of Geo.analyze(Q.fig).boundary) {
+    if (e.k !== 'L') continue;
+    const dx = e.q[0]-e.p[0], dy = e.q[1]-e.p[1], l = Math.hypot(dx, dy);
+    if (!(Math.abs(dx) > 1e-6*l && Math.abs(dy) > 1e-6*l)) continue;
+    if (Q.fig.dims.some(d => (near(d.a,e.p) && near(d.b,e.q)) || (near(d.a,e.q) && near(d.b,e.p)))) continue;
+    const m = [(e.p[0]+e.q[0])/2 - cen[0], (e.p[1]+e.q[1])/2 - cen[1]];
+    Q.fig.dims.push({id:'d'+newId(), a:e.p, b:e.q, off: (-dy*m[0] + dx*m[1]) >= 0 ? 1 : -1, text:''}); n++;
+  }
+  if (n) { edited = true; touch(); toast(`已在 ${n} 條斜邊標上整數長度（圖不按比例）。`); }
+}
 function snapshot() { history.push(JSON.stringify({fig:Q.fig, edited})); if (history.length > 60) history.shift(); }
 
 /* ========== 步驟 1：製圖 ========== */
@@ -1136,7 +1196,7 @@ function buildLibrary() {
 }
 function applyTemplate(t, vals) {
   const fig = t.make(vals);
-  fig.shade = Q.fig.shade;
+  fig.shade = Q.fig.shade; fig.roundSlant = Q.fig.roundSlant;
   Q.fig = fig; edited = false; sel = null; dimFirst = null;
   Q.mine = {peri:'',area:'',red:'',blue:''};
 }
@@ -1359,7 +1419,7 @@ function checkAnswers() {
   $('#checkResult').innerHTML = t.map(x => matches(Q.mine[x.k], x.v)
     ? `<div class="result">✓ ${x.name}和系統驗算相同。</div>`
     : `<div class="result no">△ ${x.name}不一樣。系統依圖形算出 <b>${valText(x.v)} ${x.unit}</b>。請檢查你的算式，也看看圖有沒有畫成你想的樣子。</div>`).join('') +
-    (t.some(x => x.v.odd) ? '<div class="result no">提醒：這張圖有斜邊或不規則弧，系統只能算出近似值，同學可能算不出來。建議確認題目條件是否足夠，或換圖形。</div>' : '');
+    (t.some(x => x.v.odd) ? '<div class="result no">提醒：這張圖有斜邊或不規則弧，系統只能算出近似值，同學可能算不出來。請回「畫圖形」按「斜邊取整數」，或換圖形。</div>' : '');
 }
 
 const CHIPS = {
@@ -1708,6 +1768,7 @@ function nav(v) {
 }
 function go(n) {
   if (n > 1 && !Q.fig.shapes.length) { toast('請先畫圖形。'); n = 1; }
+  if (n > 1) labelSlants();
   step = n; dimMode = false; dimFirst = null; $('#btnDim').classList.remove('on');
   [1,2,3].forEach(i => $('#step'+i).hidden = i !== n);
   $$('#steps [data-step]').forEach(b => b.classList.toggle('on', +b.dataset.step === n));
@@ -1738,7 +1799,7 @@ function bind() {
   $('#tplList').onclick = e => { const b = e.target.closest('[data-tpl]'); if (b) chooseTemplate(b.dataset.tpl); };
   $('#btnBlank').onclick = () => {
     if (Q.fig.shapes.length && !confirm('清空目前的圖形？（可按「復原」找回）')) return;
-    startFreshIfSaved(); snapshot(); tpl = null; Q.fig = {shapes:[], dims:[], rule:'layer', shade:Q.fig.shade}; sel = null; edited = false; syncQuestion(); touch(); renderAll();
+    startFreshIfSaved(); snapshot(); tpl = null; Q.fig = {shapes:[], dims:[], rule:'layer', shade:Q.fig.shade, roundSlant:Q.fig.roundSlant}; sel = null; edited = false; syncQuestion(); touch(); renderAll();
   };
   $('#paramBar').onchange = e => { if (e.target.dataset.param) onParam(e.target); };
   $('#addBar').innerHTML = ADD.map((a,i) => `<button data-add="${i}">＋${a[0]}</button>`).join('');
@@ -1757,6 +1818,7 @@ function bind() {
     const h = history.pop(); if (!h) return;
     const o = JSON.parse(h); Q.fig = o.fig; edited = true; sel = null; tpl = null; syncQuestion(); touch(); renderAll();
   };
+  $('#btnSlant').onclick = fixSlants;
   $('#btnDim').onclick = () => { dimMode = !dimMode; dimFirst = null; $('#btnDim').classList.toggle('on', dimMode); renderStage(); };
   $('#chkBoundary').onchange = renderStage;
   $('#selUnit').onchange = e => { Q.unit = e.target.value; syncQuestion(); touch(); renderAll(); };
