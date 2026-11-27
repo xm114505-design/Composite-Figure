@@ -222,7 +222,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
         <label>塗色方式 <select id="selRule"><option value="layer">加入與挖除（後放蓋前面）</option><option value="overlap">只塗重疊處</option></select></label>
       </div>
       <div id="stage" class="stage"></div>
-      <p id="stageHint" class="muted">點選圖元可編輯；按住拖曳可移動，端點與圓心會自動吸附。</p>
+      <p id="stageHint" class="muted">點選圖元可編輯；按住拖曳可移動，端點與圓心會自動吸附。按「下一步」時，系統會自動補標算周長需要的邊長（四捨五入成整數）。</p>
       <div class="right"><button class="primary" data-go="2">下一步：寫題目</button></div>
     </div>
     <aside class="card">
@@ -543,11 +543,12 @@ const Geo = (() => {
     const o = t.arcs.get(key) || {factor, th:0};
     o.th += dTheta; t.arcs.set(key, o);
   }
+  const R = l => Math.abs(2*l - Math.round(2*l)) < 1e-6 ? l : Math.round(l);   // 邊長四捨五入到整數（剛好是 .5 的保留）
   const slanted = e => { const dx = Math.abs(e.q[0]-e.p[0]), dy = Math.abs(e.q[1]-e.p[1]), l = Math.hypot(dx, dy); return dx > 1e-6*l && dy > 1e-6*l; };
   function addLen(t, e, rs) {
     if (e.k === 'A') addArcTerm(t, e.r, e.sw);
     else {
-      let l = elen(e); if (rs && slanted(e)) l = Math.round(l);   // 斜邊四捨五入成整數（圖不按比例）
+      let l = elen(e); if (rs) l = R(l);   // 直線邊長四捨五入成整數（圖不按比例）
       t.c += l;
       if (Math.abs(l*1000 - Math.round(l*1000)) > 1e-3) t.odd = true;
     }
@@ -611,7 +612,7 @@ const Geo = (() => {
     return {boundary, perimeter: finish(P), area: finish(Ar), red: finish(red), blue: finish(blue), hasRed, hasBlue};
   }
 
-  return {D, TAU, xf, poly, prims, contains, analyze, at, dist, ends, mid, norm};
+  return {R, D, TAU, xf, poly, prims, contains, analyze, at, dist, ends, mid, norm};
 })();
 
 
@@ -907,7 +908,7 @@ const Draw = (() => {
     for (const d of fig.dims) {
       if (d.hide) continue;
       { const dl = Geo.dist(d.a,d.b), sl = Math.abs(d.a[0]-d.b[0]) > 1e-6*dl && Math.abs(d.a[1]-d.b[1]) > 1e-6*dl;
-      dimension(d.a, d.b, d.off, d.text || num(sl ? Math.round(dl) : dl) + ' ' + unit); }
+      dimension(d.a, d.b, d.off, d.text || num(Geo.R(dl)) + ' ' + unit); }
     }
     out += labels;
     if (o.sel) {
@@ -1167,18 +1168,22 @@ function fixSlants() {
   if (fail.length && done.length) setTimeout(() => toast(`${fail.join('、')}找不到整數斜邊，請先把邊長改成整數。`), 3300);
 }
 /* 把周界上沒有標長度的斜邊，自動補上尺寸線（顯示的是四捨五入後的整數） */
-function labelSlants() {
-  const b = Draw.bounds(Q.fig), cen = [(b[0]+b[2])/2, (b[1]+b[3])/2], near = (a,c) => Geo.dist(a,c) < 1e-6;
+function labelSlants() {   // 補標：周界上「看不出來、也算不出來」的直線邊（已標示或能由已標示數字加減得到的不重複標）
+  const b = Draw.bounds(Q.fig), cen = [(b[0]+b[2])/2, (b[1]+b[3])/2], near = (a,c) => Geo.dist(a,c) < 1e-6, K = [];
+  const add = v => { v = Geo.R(v); if (v > 0) K.push(v); };
+  for (const s of Q.fig.shapes) if (s.lab && s.lab !== 'none') { ['r','r2','w','h','s','leg','a','b','L','len'].forEach(k => s[k] > 0 && add(s[k])); if (s.lab === 'd' && s.r) add(2*s.r); }
+  for (const d of Q.fig.dims) if (!d.hide) { const t = /^\d+(\.\d+)?$/.test(d.text) ? +d.text : Geo.dist(d.a, d.b); add(t); }
+  const known = l => K.some(x => Math.abs(x-l) < 1e-6 || K.some(y => Math.abs(x+y-l) < 1e-6 || Math.abs(Math.abs(x-y)-l) < 1e-6));
   let n = 0;
   for (const {e} of Geo.analyze(Q.fig).boundary) {
     if (e.k !== 'L') continue;
-    const dx = e.q[0]-e.p[0], dy = e.q[1]-e.p[1], l = Math.hypot(dx, dy);
-    if (!(Math.abs(dx) > 1e-6*l && Math.abs(dy) > 1e-6*l)) continue;
+    const dx = e.q[0]-e.p[0], dy = e.q[1]-e.p[1], l = Geo.R(Math.hypot(dx, dy));
+    if (!(l > 0) || known(l)) continue;
     if (Q.fig.dims.some(d => (near(d.a,e.p) && near(d.b,e.q)) || (near(d.a,e.q) && near(d.b,e.p)))) continue;
     const m = [(e.p[0]+e.q[0])/2 - cen[0], (e.p[1]+e.q[1])/2 - cen[1]];
-    Q.fig.dims.push({id:'d'+newId(), a:e.p, b:e.q, off: (-dy*m[0] + dx*m[1]) >= 0 ? 1 : -1, text:''}); n++;
+    Q.fig.dims.push({id:'d'+newId(), a:e.p, b:e.q, off: (-dy*m[0] + dx*m[1]) >= 0 ? 1 : -1, text:''}); K.push(l); n++;
   }
-  if (n) { edited = true; touch(); toast(`已在 ${n} 條斜邊標上整數長度（圖不按比例）。`); }
+  if (n) { edited = true; touch(); toast(`已補標 ${n} 條邊的長度（整數，圖不按比例），學生才算得出周長。`); }
 }
 function snapshot() { history.push(JSON.stringify({fig:Q.fig, edited})); if (history.length > 60) history.shift(); }
 
